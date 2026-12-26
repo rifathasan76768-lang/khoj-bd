@@ -1,1 +1,79 @@
-[https://rifathasan76768-lang.github.io/khoj-bd/](https://rifathasan76768-lang.github.io/khoj-bd/)
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>খোঁজ বিডি (Khoj BD) — নিখোঁজ শিশু সন্ধান ও রিপোর্ট</title>
+  <meta name="description" content="বাংলাদেশে নিখোঁজ বা প্রাপ্ত শিশুদের তথ্য রিপোর্ট, অনুসন্ধান ও শেয়ার করার কমিউনিটি প্ল্যাটফর্ম।" />
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f6f8fa; color: #1f2328; }
+    header { background: #0f766e; color: #fff; padding: 28px 16px; text-align: center; }
+    main { max-width: 780px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+    .btn { display: inline-block; background: #0f766e; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; }
+    label { display: block; margin-top: 12px; font-weight: 600; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border: 1px solid #c5ccd4; border-radius: 6px; }
+    button { margin-top: 14px; background: #0f766e; color: #fff; border: 0; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .post { border-top: 1px solid #e5e7eb; padding-top: 12px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>খোঁজ বিডি (Khoj BD)</h1>
+    <p>বাংলাদেশে নিখোঁজ বা প্রাপ্ত শিশুদের তথ্য দ্রুত জানান ও খুঁজুন</p>
+  </header>
+  <main>
+    <div class="card">
+      <h2>নতুন তথ্য যোগ করুন (এই ডিভাইসে সংরক্ষিত)</h2>
+      <form id="reportForm">
+        <label>শিশুর নাম / বিবরণ</label>
+        <input id="name" required placeholder="যেমন: আনুমানিক ৭ বছর বয়সী ছেলে" />
+        <label>এলাকা ও সময়</label>
+        <input id="location" required placeholder="যেমন: মোহাম্মদপুর, ঢাকা" />
+        <label>যোগাযোগের নম্বর</label>
+        <input id="contact" required placeholder="যেমন: 01XXXXXXXXX" />
+        <label>অতিরিক্ত তথ্য</label>
+        <textarea id="notes" rows="3" placeholder="পোশাক বা বিশেষ চিহ্ন"></textarea>
+        <button type="submit">তথ্য সংরক্ষণ করুন</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>সাম্প্রতিক রিপোর্টসমূহ</h2>
+      <div id="list"></div>
+    </div>
+  </main>
+  <script>
+    const KEY = "khoj_bd_posts_v1";
+    const listEl = document.getElementById("list");
+    const formEl = document.getElementById("reportForm");
+    function loadPosts() {
+      const posts = JSON.parse(localStorage.getItem(KEY) || "[]");
+      if (!posts.length) {
+        listEl.innerHTML = "<p>এখনো কোনো রিপোর্ট যোগ করা হয়নি।</p>";
+        return;
+      }
+      listEl.innerHTML = posts.map(p => `
+        <div class="post">
+          <strong>${p.name}</strong> — <span>${p.location}</span><br/>
+          <small>যোগাযোগ: ${p.contact}</small>
+          ${p.notes ? `<p>${p.notes}</p>` : ""}
+        </div>
+      `).join("");
+    }
+    formEl.addEventListener("submit", e => {
+      e.preventDefault();
+      const posts = JSON.parse(localStorage.getItem(KEY) || "[]");
+      posts.unshift({
+        name: document.getElementById("name").value.trim(),
+        location: document.getElementById("location").value.trim(),
+        contact: document.getElementById("contact").value.trim(),
+        notes: document.getElementById("notes").value.trim()
+      });
+      localStorage.setItem(KEY, JSON.stringify(posts));
+      formEl.reset();
+      loadPosts();
+    });
+    loadPosts();
+  </script>
+</body>
+</html>
