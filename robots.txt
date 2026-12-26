@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rifathasan76768-lang.github.io/khoj-bd/sitemap.xml
