@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Khoj BD — নিখোঁজ ও খুঁজে পাওয়া মানুষের সন্ধানে</title>
+  <title>Khoj BD — নিখোঁজ ও খুঁজে পাওয়া মানুষ</title>
 
-  <meta property="og:title" content="Khoj BD — নিখোঁজ ও খুঁজে পাওয়া মানুষের সন্ধানে" />
-  <meta property="og:description" content="দূরত্ব ঘুচে যাক, সত্য হোক প্রতিটি মায়ের প্রার্থনা—ফিরে আসুক আপনজন–নিজ নীড়ে।" />
+  <meta property="og:title" content="Khoj BD — নিখোঁজ ও খুঁজে পাওয়া মানুষ" />
+  <meta property="og:description" content="দূরত্ব ঘুচে যাক, সত্য হোক প্রতিটি মায়ের প্রার্থনা—ফিরে আসুক আপনজন।" />
   <meta property="og:type" content="website" />
 
   <style>
@@ -36,9 +36,11 @@
     .brand-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
       margin-bottom: 10px;
     }
+    .brand-left { display: flex; align-items: center; gap: 10px; }
     .brand-badge {
       width: 34px;
       height: 34px;
@@ -51,10 +53,16 @@
       align-items: center;
       justify-content: center;
     }
-    .brand-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--blue);
+    .brand-title { font-size: 20px; font-weight: 700; color: var(--blue); }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: #f0f2f5;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
     }
     .controls {
       display: grid;
@@ -83,11 +91,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .container {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 12px;
-    }
+    .container { max-width: 640px; margin: 0 auto; padding: 12px; }
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -107,10 +111,7 @@
       color: var(--muted);
       cursor: pointer;
     }
-    .tab.active {
-      background: #e7f3ff;
-      color: var(--blue);
-    }
+    .tab.active { background: #e7f3ff; color: var(--blue); }
     .composer-card, .report-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -158,12 +159,7 @@
       color: var(--blue);
       white-space: nowrap;
     }
-    .id-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 6px 0 10px;
-    }
+    .id-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
     .id-chip {
       font-size: 12px;
       background: #f0f2f5;
@@ -199,18 +195,9 @@
       max-height: 90vh;
       overflow-y: auto;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .field { margin-bottom: 10px; }
-    .field label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
     .field input, .field select, .field textarea {
       width: 100%;
       border: 1px solid var(--border);
@@ -220,12 +207,7 @@
       font-family: inherit;
       background: #fff;
     }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 12px;
-    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
     .btn-cancel {
       border: 1px solid var(--border);
       background: #fff;
@@ -235,16 +217,17 @@
       font-weight: 600;
       cursor: pointer;
     }
-    @media (max-width: 520px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand-row">
-      <span class="brand-badge">খ</span>
-      <span class="brand-title">Khoj BD</span>
+      <div class="brand-left">
+        <span class="brand-badge">খ</span>
+        <span class="brand-title">Khoj BD</span>
+      </div>
+      <button id="authBtn" class="btn-ghost" type="button">লগইন / অ্যাডমিন</button>
     </div>
     <div class="controls">
       <input id="searchInput" class="input" type="search" placeholder="নাম, গ্রাম, এলাকা..." />
@@ -282,15 +265,15 @@
     <div id="feedContainer"></div>
   </main>
 
+  <!-- রিপোর্ট মোডাল -->
   <div id="reportModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card">
       <h3 style="margin:0 0 12px;">নতুন রিপোর্ট জমা দিন</h3>
       <form id="reportForm">
         <div class="field">
           <label>নাম *</label>
-          <input name="person_name" required placeholder="যেমন: রাহাত ইসলাম" />
+          <input name="person_name" required placeholder="যেমন: আরিফ হাসান" />
         </div>
-
         <div class="grid-2">
           <div class="field">
             <label>বাবার নাম</label>
@@ -298,10 +281,9 @@
           </div>
           <div class="field">
             <label>মায়ের নাম</label>
-            <input name="mother_name" placeholder="যেমন: আমাতুল্লাহ বেগম" />
+            <input name="mother_name" placeholder="যেমন: সালেহা বেগম" />
           </div>
         </div>
-
         <div class="grid-2">
           <div class="field">
             <label>গ্রামের নাম</label>
@@ -322,7 +304,6 @@
             </select>
           </div>
         </div>
-
         <div class="grid-2">
           <div class="field">
             <label>জেন্ডার *</label>
@@ -339,7 +320,6 @@
             <input name="age" type="number" min="0" max="120" placeholder="যেমন: ৮" />
           </div>
         </div>
-
         <div class="grid-2">
           <div class="field">
             <label>অবস্থা</label>
@@ -353,17 +333,14 @@
             <input name="contact_phone" placeholder="01XXXXXXXXX" />
           </div>
         </div>
-
         <div class="field">
           <label>বিবরণ / সর্বশেষ অবস্থান ও বিশেষ চিহ্ন *</label>
           <textarea name="description" rows="3" required placeholder="কখন, কোথায় দেখা গেছে, পোশাক বা চেনার চিহ্ন..."></textarea>
         </div>
-
         <div class="field">
           <label>ছবি (ঐচ্ছিক)</label>
           <input name="photo" type="file" accept="image/*" />
         </div>
-
         <div class="modal-actions">
           <button id="closeReportBtn" class="btn-cancel" type="button">বাতিল</button>
           <button class="btn-primary" type="submit">পোস্ট করুন</button>
@@ -372,9 +349,34 @@
     </div>
   </div>
 
+  <!-- লগইন / অ্যাডমিন মোডাল -->
+  <div id="authModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px;">লগইন / অ্যাডমিন সাইন-ইন</h3>
+      <p style="margin:0 0 12px;font-size:12.5px;color:#65676b;">
+        পোস্ট করতে লগইন বাধ্যতামূলক নয়; তবে নিজের বা অ্যাডমিন হিসেবে এডিট/ডিলিট করতে লগইন করুন।
+      </p>
+      <form id="authForm">
+        <div class="field">
+          <label>ইমেইল</label>
+          <input name="email" type="email" required placeholder="admin@example.com" />
+        </div>
+        <div class="field">
+          <label>পাসওয়ার্ড</label>
+          <input name="password" type="password" required placeholder="••••••••" />
+        </div>
+        <div class="modal-actions">
+          <button id="logoutBtn" class="btn-cancel" type="button" style="display:none;">লগআউট</button>
+          <button id="closeAuthBtn" class="btn-cancel" type="button">বন্ধ</button>
+          <button class="btn-primary" type="submit">লগইন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     window.SUPABASE_URL = "https://fjmpvnzhtysaszeoqlgp.supabase.co";
-    window.SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    window.SUPABASE_ANON_KEY = "sb_publishable_2-67fi82Etrn07e8lHRuAg_BpsCUPfp";
     window.KHOJ_REPORTS_TABLE = "reports";
     window.KHOJ_COMMENTS_TABLE = "report_comments";
     window.KHOJ_STORAGE_BUCKET = "report-images";
@@ -386,19 +388,81 @@
       const statusEl = document.getElementById("statusBox");
       const modalEl = document.getElementById("reportModal");
       const formEl = document.getElementById("reportForm");
+      const authModalEl = document.getElementById("authModal");
+      const authFormEl = document.getElementById("authForm");
+      const authBtn = document.getElementById("authBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
       const searchEl = document.getElementById("searchInput");
       const districtEl = document.getElementById("districtFilter");
 
       let allReports = [];
       let activeTab = "all";
 
+      function getSession() {
+        try { return JSON.parse(localStorage.getItem("khoj_sb_session") || "null"); } catch { return null; }
+      }
+      function setSession(s) {
+        try {
+          if (s) localStorage.setItem("khoj_sb_session", JSON.stringify(s));
+          else localStorage.removeItem("khoj_sb_session");
+        } catch {}
+        syncAuthButton();
+      }
+      function syncAuthButton() {
+        const s = getSession();
+        if (s?.user?.email) {
+          authBtn.textContent = "লগইনড";
+          logoutBtn.style.display = "inline-block";
+        } else {
+          authBtn.textContent = "লগইন / অ্যাডমিন";
+          logoutBtn.style.display = "none";
+        }
+      }
+
       function openModal() { modalEl.classList.add("open"); }
       function closeModal() { modalEl.classList.remove("open"); }
+      function openAuthModal() { syncAuthButton(); authModalEl.classList.add("open"); }
+      function closeAuthModal() { authModalEl.classList.remove("open"); }
 
       document.getElementById("openReportBtn").addEventListener("click", openModal);
       document.getElementById("composerBtn").addEventListener("click", openModal);
       document.getElementById("closeReportBtn").addEventListener("click", closeModal);
       modalEl.addEventListener("click", (e) => { if (e.target === modalEl) closeModal(); });
+
+      authBtn.addEventListener("click", openAuthModal);
+      document.getElementById("closeAuthBtn").addEventListener("click", closeAuthModal);
+      authModalEl.addEventListener("click", (e) => { if (e.target === authModalEl) closeAuthModal(); });
+
+      logoutBtn.addEventListener("click", () => {
+        setSession(null);
+        closeAuthModal();
+      });
+
+      authFormEl.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(authFormEl);
+        try {
+          const res = await fetch(`${window.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+            method: "POST",
+            headers: {
+              apikey: window.SUPABASE_ANON_KEY,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              email: fd.get("email"),
+              password: fd.get("password")
+            })
+          });
+          if (!res.ok) throw new Error("login failed");
+          const data = await res.json();
+          setSession(data);
+          authFormEl.reset();
+          closeAuthModal();
+          location.reload();
+        } catch {
+          alert("ইমেইল বা পাসওয়ার্ড সঠিক নয়।");
+        }
+      });
 
       document.querySelectorAll(".tab").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -417,13 +481,11 @@
         if (clean.length < 6) return clean;
         return clean.slice(0, 3) + "XXXXXX" + clean.slice(-2);
       }
-
       function escapeText(s) {
         return String(s || "").replace(/[&<>"']/g, (m) => ({
           "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
         }[m]));
       }
-
       function getDeviceOwnerId() {
         const k = "khoj_bd_device_owner_id";
         let id = localStorage.getItem(k);
@@ -437,23 +499,17 @@
       function renderFeed() {
         const q = searchEl.value.trim().toLowerCase();
         const dist = districtEl.value;
-
         const filtered = allReports.filter((r) => {
           if (dist !== "সব" && r.district !== dist) return false;
           if (activeTab === "found" && r.status !== "খুঁজে পাওয়া গেছে" && !r.image_url) return false;
           if (!q) return true;
-          const hay = [
-            r.person_name, r.father_name, r.mother_name,
-            r.village, r.district, r.gender, r.description
-          ].join(" ").toLowerCase();
+          const hay = [r.person_name, r.father_name, r.mother_name, r.village, r.district, r.gender, r.description].join(" ").toLowerCase();
           return hay.includes(q);
         });
 
         feedEl.innerHTML = "";
         if (!filtered.length) {
-          statusEl.textContent = activeTab === "districts"
-            ? "জেলাভিত্তিক ফিল্টার ব্যবহার করে রিপোর্ট দেখুন।"
-            : "কোনো রিপোর্ট পাওয়া যায়নি।";
+          statusEl.textContent = "কোনো রিপোর্ট পাওয়া যায়নি।";
           statusEl.style.display = "block";
           return;
         }
@@ -495,16 +551,12 @@
 
       async function loadReports() {
         const key = window.SUPABASE_ANON_KEY;
-        if (!key || key === "YOUR_SUPABASE_ANON_KEY") {
-          statusEl.textContent = "Supabase anon key বসানো হয়নি—ডেমো মোডে চলছে।";
-          allReports = [];
-          renderFeed();
-          return;
-        }
+        const session = getSession();
+        const bearer = session?.access_token || key;
         try {
           const res = await fetch(
             `${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}?select=*&order=created_at.desc`,
-            { headers: { apikey: key, Authorization: `Bearer ${key}` } }
+            { headers: { apikey: key, Authorization: `Bearer ${bearer}` } }
           );
           if (!res.ok) throw new Error("fetch error");
           allReports = await res.json();
@@ -517,6 +569,7 @@
       formEl.addEventListener("submit", async (e) => {
         e.preventDefault();
         const fd = new FormData(formEl);
+        const session = getSession();
         const ownerDeviceId = getDeviceOwnerId();
         const file = fd.get("photo");
 
@@ -541,38 +594,31 @@
           contact_phone: fd.get("contact_phone") || null,
           description: fd.get("description"),
           image_url: previewUrl,
-          owner_key: ownerDeviceId
+          owner_key: ownerDeviceId,
+          user_id: session?.user?.id || null
         };
 
         const key = window.SUPABASE_ANON_KEY;
-        if (key && key !== "YOUR_SUPABASE_ANON_KEY") {
-          try {
-            const res = await fetch(`${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}`, {
-              method: "POST",
-              headers: {
-                apikey: key,
-                Authorization: `Bearer ${key}`,
-                "Content-Type": "application/json",
-                Prefer: "return=representation"
-              },
-              body: JSON.stringify(payload)
-            });
-            if (res.ok) {
-              const rows = await res.json();
-              if (rows[0]) {
-                allReports.unshift(rows[0]);
-              } else {
-                allReports.unshift(payload);
-              }
-            } else {
-              payload.id = "local_" + Date.now();
-              allReports.unshift(payload);
-            }
-          } catch {
+        const bearer = session?.access_token || key;
+        try {
+          const res = await fetch(`${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}`, {
+            method: "POST",
+            headers: {
+              apikey: key,
+              Authorization: `Bearer ${bearer}`,
+              "Content-Type": "application/json",
+              Prefer: "return=representation"
+            },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const rows = await res.json();
+            allReports.unshift(rows[0] || payload);
+          } else {
             payload.id = "local_" + Date.now();
             allReports.unshift(payload);
           }
-        } else {
+        } catch {
           payload.id = "local_" + Date.now();
           allReports.unshift(payload);
         }
@@ -582,10 +628,11 @@
         renderFeed();
       });
 
+      syncAuthButton();
       loadReports();
     })();
   </script>
 
-  <script src="./khoj-all-in-one.js?v=3" defer></script>
+  <script src="./khoj-all-in-one.js?v=4" defer></script>
 </body>
 </html>
