@@ -76,7 +76,7 @@
     .tab.active { background: #e7f3ff; color: var(--blue); }
     .composer-card, .report-card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; margin-bottom: 12px;
+      border-radius: 14px; padding: 12px; margin-bottom: 12px; position: relative;
     }
     .composer-btn {
       width: 100%; display: flex; align-items: center; gap: 10px; border: none;
@@ -265,6 +265,7 @@
     window.SUPABASE_URL = "https://fjmpvnzhtysaszeoqlgp.supabase.co";
     window.SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZqbXB2bnpodHlzYXN6ZW9xbGdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyODAyMDEsImV4cCI6MjExMzg1NjIwMX0.9nPWnealx9QWch1AcxIWsIlLp3qMWt6yXDhTyO_e3bo";
     window.KHOJ_REPORTS_TABLE = "reports";
+    window.KHOJ_ADMIN_EMAIL = "rifathasan76768@gmail.com";
   </script>
 
   <script>
@@ -273,8 +274,12 @@
       const statusEl = document.getElementById("statusBox");
       const modalEl = document.getElementById("reportModal");
       const formEl = document.getElementById("reportForm");
+      const searchInput = document.getElementById("searchInput");
+      const districtFilter = document.getElementById("districtFilter");
       const LOCAL_KEY = "khoj_bd_local_reports_v1";
+      const SESSION_KEY = "khoj_sb_session_v1";
       let allReports = [];
+      let activeTab = "all";
 
       function setStatus(msg, mode) {
         statusEl.className = "status-box" + (mode ? ` ${mode}` : "");
@@ -286,6 +291,13 @@
       }
       function writeLocal(list) {
         try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list.slice(0, 50))); } catch {}
+      }
+      function getBearerToken() {
+        try {
+          const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+          if (sess?.access_token) return sess.access_token;
+        } catch {}
+        return window.SUPABASE_ANON_KEY;
       }
       function esc(s) {
         return String(s || "").replace(/[&<>"']/g, (m) => ({
@@ -306,13 +318,37 @@
       document.getElementById("closeReportBtn").onclick = () => modalEl.classList.remove("open");
       modalEl.onclick = (e) => { if (e.target === modalEl) modalEl.classList.remove("open"); };
 
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          activeTab = tab.dataset.tab || "all";
+          renderFeed();
+        });
+      });
+
       function renderFeed() {
+        const q = (searchInput.value || "").trim().toLowerCase();
+        const dist = districtFilter.value;
+
+        const filtered = allReports.filter((r) => {
+          const matchDist = dist === "সব" || r.district === dist;
+          const matchTab = activeTab !== "found" || (r.status === "খুঁজে পাওয়া গেছে" || Boolean(r.image_url));
+          const hay = `${r.person_name || ""} ${r.village || ""} ${r.district || ""} ${r.description || ""}`.toLowerCase();
+          return matchDist && matchTab && (!q || hay.includes(q));
+        });
+
         feedEl.innerHTML = "";
-        if (!allReports.length) return;
-        allReports.forEach((r) => {
+        if (!filtered.length) return;
+
+        filtered.forEach((r) => {
           const isLocal = Boolean(r._localOnly) || String(r.id || "").startsWith("local_");
           const card = document.createElement("article");
           card.className = "report-card";
+          if (r.id !== undefined && r.id !== null) {
+            card.setAttribute("data-id", String(r.id));
+          }
+
           const chips = [
             r.father_name ? `পিতা: ${r.father_name}` : "",
             r.mother_name ? `মাতা: ${r.mother_name}` : "",
@@ -343,16 +379,27 @@
 
       async function loadReports() {
         const local = readLocal().map(x => ({ ...x, _localOnly: true }));
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
+
         try {
           const res = await fetch(
             `${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}?select=*&order=created_at.desc`,
-            { headers: { apikey: window.SUPABASE_ANON_KEY } }
+            {
+              signal: controller.signal,
+              headers: {
+                apikey: window.SUPABASE_ANON_KEY,
+                Authorization: `Bearer ${getBearerToken()}`
+              }
+            }
           );
+          clearTimeout(timer);
+
           if (!res.ok) {
             const txt = await res.text().catch(() => "");
             allReports = local;
             renderFeed();
-            setStatus(`Supabase রিড ত্রুটি (${res.status}): ${txt.slice(0, 100)}`, "warn");
+            setStatus(`Supabase রিড ত্রুটি (${res.status}): ${txt.slice(0, 120)}`, "warn");
             return;
           }
           const rows = await res.json();
@@ -360,9 +407,11 @@
           statusEl.style.display = "none";
           renderFeed();
         } catch (err) {
+          clearTimeout(timer);
           allReports = local;
           renderFeed();
-          setStatus(`সংযোগ ত্রুটি: ${err?.message || "Failed to fetch"}`, "warn");
+          const reason = err?.name === "AbortError" ? "সময় শেষ (Timeout)" : (err?.message || "Failed to fetch");
+          setStatus(`সংযোগ ত্রুটি: ${reason}`, "warn");
         }
       }
 
@@ -400,6 +449,7 @@
             method: "POST",
             headers: {
               apikey: window.SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${getBearerToken()}`,
               "Content-Type": "application/json",
               Prefer: "return=representation"
             },
@@ -407,7 +457,7 @@
           });
           if (!res.ok) {
             const txt = await res.text().catch(() => "");
-            throw new Error(`HTTP ${res.status}: ${txt.slice(0, 100)}`);
+            throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
           }
           const rows = await res.json();
           allReports.unshift(rows[0] || payload);
@@ -426,8 +476,11 @@
         renderFeed();
       });
 
+      searchInput.oninput = renderFeed;
+      districtFilter.onchange = renderFeed;
       loadReports();
     })();
-  </script><script src="./khoj-patch.js?v=1"></script>
+  </script>
+  <script src="./khoj-patch.js?v=2"></script>
 </body>
 </html>
