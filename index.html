@@ -37,9 +37,10 @@
     .sync-pill.local { background: var(--warn-bg); color: var(--warn-text); }
     .menu-wrap { position: relative; }
     .dots-btn { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--border); background: #f8f9fa; color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; }
-    .menu-pop { display: none; position: absolute; right: 0; top: 36px; z-index: 30; min-width: 140px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.14); overflow: hidden; }
+    .menu-pop { display: none; position: absolute; right: 0; top: 36px; z-index: 30; min-width: 148px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.14); overflow: hidden; }
     .menu-pop.open { display: block; }
     .menu-item { width: 100%; border: none; background: #fff; color: var(--danger); padding: 10px 12px; text-align: left; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .menu-item:hover { background: #fff5f5; }
     .id-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
     .id-chip { font-size: 12px; background: #f0f2f5; padding: 4px 9px; border-radius: 8px; }
     .report-img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 10px; margin: 8px 0; }
@@ -99,14 +100,34 @@
         </div>
         <div class="grid-2">
           <div class="field"><label>গ্রামের নাম</label><input name="village" /></div>
-          <div class="field"><label>জেলা *</label><select name="district" required><option value="ঢাকা">ঢাকা</option><option value="জামালপুর">জামালপুর</option><option value="ময়মনসিংহ">ময়মনসিংহ</option></select></div>
+          <div class="field">
+            <label>জেলা *</label>
+            <select name="district" required>
+              <option value="ঢাকা">ঢাকা</option>
+              <option value="জামালপুর">জামালপুর</option>
+              <option value="ময়মনসিংহ">ময়মনসিংহ</option>
+            </select>
+          </div>
         </div>
         <div class="grid-2">
-          <div class="field"><label>জেন্ডার *</label><select name="gender" required><option value="পুরুষ">পুরুষ</option><option value="মহিলা">মহিলা</option><option value="শিশু">শিশু</option></select></div>
+          <div class="field">
+            <label>জেন্ডার *</label>
+            <select name="gender" required>
+              <option value="পুরুষ">পুরুষ</option>
+              <option value="মহিলা">মহিলা</option>
+              <option value="শিশু">শিশু</option>
+            </select>
+          </div>
           <div class="field"><label>বয়স</label><input name="age" type="number" min="0" max="120" /></div>
         </div>
         <div class="grid-2">
-          <div class="field"><label>অবস্থা</label><select name="status"><option value="নিখোঁজ">নিখোঁজ</option><option value="খুঁজে পাওয়া গেছে">খুঁজে পাওয়া গেছে</option></select></div>
+          <div class="field">
+            <label>অবস্থা</label>
+            <select name="status">
+              <option value="নিখোঁজ">নিখোঁজ</option>
+              <option value="খুঁজে পাওয়া গেছে">খুঁজে পাওয়া গেছে</option>
+            </select>
+          </div>
           <div class="field"><label>যোগাযোগের নম্বর</label><input name="contact_phone" /></div>
         </div>
         <div class="field"><label>বিবরণ *</label><textarea name="description" rows="3" required></textarea></div>
@@ -122,13 +143,13 @@
   <div id="authModal" class="modal-backdrop">
     <div class="modal-card">
       <h3 style="margin:0 0 8px;">অ্যাডমিন লগইন</h3>
-      <p id="authStatusText" style="margin:0 0 12px;font-size:13px;color:#65676b;">Supabase Auth ইমেইল ও পাসওয়ার্ড দিন।</p>
+      <p id="authStatusText" style="margin:0 0 12px;font-size:13px;color:#65676b;">Supabase Auth ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
       <form id="authForm">
         <div class="field"><label>ইমেইল</label><input id="authEmail" type="email" required value="rifathasan76768@gmail.com" /></div>
-        <div class="field"><label>পাসওয়ার্ড</label><input id="authPassword" type="password" required /></div>
+        <div class="field"><label>পাসওয়ার্ড</label><input id="authPassword" type="password" required placeholder="Supabase ইউজারের পাসওয়ার্ড" /></div>
         <div class="modal-actions">
           <button id="logoutBtn" class="btn-danger" type="button" style="display:none;">লগআউট</button>
-          <button id="closeAuthBtn" class="btn-cancel" type="button">বন্ধ</button>
+          <button id="closeAuthBtn" class="btn-cancel" type="button">বন্ধ করুন</button>
           <button class="btn-primary" type="submit">লগইন</button>
         </div>
       </form>
@@ -137,7 +158,7 @@
 
   <script>
     window.SUPABASE_URL = "https://fjmpvnzhtysaszeoqlgp.supabase.co";
-    window.SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZqbXB2bnpodHlzYXN6ZW9xbGdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyODAyMDEsImV4cCI6MjExMzg1NjIwMX0.9nPWnealx9QWch1AcxIWsIlLp3qMWt6yXDhTyO_e3bo";
+    window.SUPABASE_ANON_KEY = "YOUR_LEGACY_ANON_JWT_HERE";
     window.KHOJ_REPORTS_TABLE = "reports";
     window.KHOJ_ADMIN_EMAIL = "rifathasan76768@gmail.com";
   </script>
@@ -156,7 +177,9 @@
       const districtFilter = document.getElementById("districtFilter");
       let allReports = [];
 
-      function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; } }
+      function getSession() {
+        try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; }
+      }
       function setSession(s) {
         if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
         else localStorage.removeItem(SESSION_KEY);
@@ -164,7 +187,8 @@
       }
       function isAdmin() {
         const s = getSession();
-        return Boolean(s?.access_token && String(s?.user?.email || "").toLowerCase() === String(window.KHOJ_ADMIN_EMAIL).toLowerCase());
+        const email = (s?.user?.email || "").toLowerCase();
+        return Boolean(s?.access_token && email === String(window.KHOJ_ADMIN_EMAIL || "").toLowerCase());
       }
       function updateAuthUI() {
         const s = getSession();
@@ -177,7 +201,7 @@
           authBtn.textContent = "লগইন / অ্যাডমিন";
           authBtn.classList.remove("admin-on");
           logoutBtn.style.display = "none";
-          authStatusText.textContent = "Supabase Auth ইমেইল ও পাসওয়ার্ড দিন।";
+          authStatusText.textContent = "Supabase Auth ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।";
         }
         renderFeed();
       }
@@ -186,10 +210,16 @@
         statusEl.textContent = msg;
         statusEl.style.display = "block";
       }
-      function readLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch { return []; } }
-      function writeLocal(list) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list.slice(0, 50))); } catch {} }
-      function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
-      function headers(extra = {}) {
+      function readLocal() {
+        try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch { return []; }
+      }
+      function writeLocal(list) {
+        try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list.slice(0, 50))); } catch {}
+      }
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+      }
+      function authHeaders(extra = {}) {
         const s = getSession();
         const token = s?.access_token || window.SUPABASE_ANON_KEY;
         return { apikey: window.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, ...extra };
@@ -199,12 +229,13 @@
       document.getElementById("composerBtn").onclick = () => reportModal.classList.add("open");
       document.getElementById("closeReportBtn").onclick = () => reportModal.classList.remove("open");
       reportModal.onclick = e => { if (e.target === reportModal) reportModal.classList.remove("open"); };
+
       authBtn.onclick = () => authModal.classList.add("open");
       document.getElementById("closeAuthBtn").onclick = () => authModal.classList.remove("open");
       authModal.onclick = e => { if (e.target === authModal) authModal.classList.remove("open"); };
       logoutBtn.onclick = () => { setSession(null); authModal.classList.remove("open"); };
 
-      document.getElementById("authForm").onsubmit = async (e) => {
+      document.getElementById("authForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const email = document.getElementById("authEmail").value.trim();
         const password = document.getElementById("authPassword").value;
@@ -218,33 +249,45 @@
           if (!res.ok) throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
           setSession(data);
           authModal.classList.remove("open");
-          alert("অ্যাডমিন লগইন সফল হয়েছে।");
+          alert("অ্যাডমিন লগইন সফল হয়েছে। এখন কার্ডের ⋮ মেনু থেকে ডিলিট করতে পারবেন।");
         } catch (err) {
           alert(`লগইন ব্যর্থ: ${err.message}`);
         }
-      };
+      });
 
       document.addEventListener("click", (e) => {
         const dots = e.target.closest(".dots-btn");
-        document.querySelectorAll(".menu-pop.open").forEach(p => { if (!dots || p !== dots.nextElementSibling) p.classList.remove("open"); });
+        document.querySelectorAll(".menu-pop.open").forEach(p => {
+          if (!dots || p !== dots.nextElementSibling) p.classList.remove("open");
+        });
         if (dots) dots.nextElementSibling.classList.toggle("open");
       });
 
       async function deleteReport(id, isLocal) {
         if (isLocal) {
-          writeLocal(readLocal().filter(r => String(r.id) !== String(id)));
+          const next = readLocal().filter(r => String(r.id) !== String(id));
+          writeLocal(next);
           allReports = allReports.filter(r => String(r.id) !== String(id));
           renderFeed();
           return;
         }
-        if (!isAdmin()) { authModal.classList.add("open"); return; }
+        if (!isAdmin()) {
+          authModal.classList.add("open");
+          return;
+        }
         if (!confirm("এই পোস্টটি স্থায়ীভাবে ডিলিট করবেন?")) return;
-        const res = await fetch(`${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}?id=eq.${encodeURIComponent(id)}`, {
-          method: "DELETE", headers: headers()
-        });
-        if (!res.ok) { alert(`ডিলিট ব্যর্থ (${res.status})`); return; }
+        const res = await fetch(
+          `${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}?id=eq.${encodeURIComponent(id)}`,
+          { method: "DELETE", headers: authHeaders() }
+        );
+        if (!res.ok) {
+          const txt = await res.text().catch(() => "");
+          alert(`ডিলিট ব্যর্থ (${res.status}): ${txt.slice(0, 120)}`);
+          return;
+        }
         allReports = allReports.filter(r => String(r.id) !== String(id));
         renderFeed();
+        setStatus("পোস্টটি ডেটাবেস থেকে ডিলিট হয়েছে।", "ok");
       }
 
       function renderFeed() {
@@ -256,6 +299,7 @@
           const hay = `${r.person_name || ""} ${r.village || ""} ${r.district || ""} ${r.description || ""}`.toLowerCase();
           return matchDist && (!q || hay.includes(q));
         });
+
         feedEl.innerHTML = "";
         filtered.forEach(r => {
           const isLocal = Boolean(r._localOnly) || String(r.id || "").startsWith("local_");
@@ -268,11 +312,29 @@
             r.district ? `জেলা: ${r.district}` : "",
             r.gender ? `জেন্ডার: ${r.gender}` : ""
           ].filter(Boolean);
-          const menuHtml = (admin || isLocal) ? `<div class="menu-wrap"><button class="dots-btn" type="button">⋮</button><div class="menu-pop"><button class="menu-item del-btn" type="button">ডিলিট করুন</button></div></div>` : "";
+
+          const menuHtml = (admin || isLocal) ? `
+            <div class="menu-wrap">
+              <button class="dots-btn" type="button" aria-label="মেনু">⋮</button>
+              <div class="menu-pop">
+                <button class="menu-item del-btn" type="button">ডিলিট করুন</button>
+              </div>
+            </div>
+          ` : "";
+
           card.innerHTML = `
             <div class="report-meta">
-              <div><strong>${esc(r.person_name || "অজানা")}</strong>${r.age ? ` · ${esc(r.age)} বছর` : ""}<div style="font-size:12px;color:#65676b;">${esc(r.district || "")}</div></div>
-              <div class="meta-right"><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><span class="pill">${esc(r.status || "নিখোঁজ")}</span><span class="sync-pill ${isLocal ? "local" : "cloud"}">${isLocal ? "শুধু এই ফোনে" : "সবাই দেখবে"}</span></div>${menuHtml}</div>
+              <div>
+                <strong>${esc(r.person_name || "অজানা")}</strong>${r.age ? ` · ${esc(r.age)} বছর` : ""}
+                <div style="font-size:12px;color:#65676b;">${esc(r.district || "")}</div>
+              </div>
+              <div class="meta-right">
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                  <span class="pill">${esc(r.status || "নিখোঁজ")}</span>
+                  <span class="sync-pill ${isLocal ? "local" : "cloud"}">${isLocal ? "শুধু এই ফোনে" : "সবাই দেখবে"}</span>
+                </div>
+                ${menuHtml}
+              </div>
             </div>
             ${chips.length ? `<div class="id-chips">${chips.map(c => `<span class="id-chip">${esc(c)}</span>`).join("")}</div>` : ""}
             <p style="margin:0 0 8px;line-height:1.5;">${esc(r.description || "")}</p>
@@ -286,24 +348,26 @@
 
       async function loadReports() {
         const local = readLocal().map(x => ({ ...x, _localOnly: true }));
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 10000);
         try {
-          const res = await fetch(`${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}?select=*&order=created_at.desc`, {
-            signal: ctrl.signal, headers: headers()
-          });
-          clearTimeout(t);
+          const res = await fetch(
+            `${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}?select=*&order=created_at.desc`,
+            { headers: authHeaders() }
+          );
           if (!res.ok) {
-            allReports = local; renderFeed();
-            setStatus(`Supabase রিড ত্রুটি (${res.status})`, "warn"); return;
+            const txt = await res.text().catch(() => "");
+            allReports = local;
+            renderFeed();
+            setStatus(`Supabase রিড ত্রুটি (${res.status}): ${txt.slice(0, 120)}`, "warn");
+            return;
           }
-          allReports = [...local, ...(await res.json())];
+          const rows = await res.json();
+          allReports = [...local, ...rows];
           statusEl.style.display = "none";
           renderFeed();
         } catch (err) {
-          clearTimeout(t);
-          allReports = local; renderFeed();
-          setStatus(`সংযোগ ত্রুটি: ${err?.name === "AbortError" ? "Timeout" : (err?.message || "Failed to fetch")}`, "warn");
+          allReports = local;
+          renderFeed();
+          setStatus(`সংযোগ ত্রুটি: ${err?.message || "Failed to fetch"}`, "warn");
         }
       }
 
@@ -313,34 +377,47 @@
         const file = fd.get("photo");
         let previewUrl = null;
         if (file && file.size > 0) {
-          previewUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
+          previewUrl = await new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.readAsDataURL(file);
+          });
         }
         const payload = {
           person_name: String(fd.get("person_name") || "").trim(),
           father_name: String(fd.get("father_name") || "").trim() || null,
           mother_name: String(fd.get("mother_name") || "").trim() || null,
           village: String(fd.get("village") || "").trim() || null,
-          district: fd.get("district"), gender: fd.get("gender"),
+          district: fd.get("district"),
+          gender: fd.get("gender"),
           age: fd.get("age") ? Number(fd.get("age")) : null,
-          status: fd.get("status"), contact_phone: String(fd.get("contact_phone") || "").trim() || null,
-          description: String(fd.get("description") || "").trim(), image_url: previewUrl
+          status: fd.get("status"),
+          contact_phone: String(fd.get("contact_phone") || "").trim() || null,
+          description: String(fd.get("description") || "").trim(),
+          image_url: previewUrl,
+          user_id: getSession()?.user?.id || null
         };
         try {
           const res = await fetch(`${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}`, {
-            method: "POST", headers: headers({ "Content-Type": "application/json", Prefer: "return=representation" }),
+            method: "POST",
+            headers: authHeaders({ "Content-Type": "application/json", Prefer: "return=representation" }),
             body: JSON.stringify(payload)
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 100)}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 120)}`);
           const rows = await res.json();
           allReports.unshift(rows[0] || payload);
           setStatus("ডেটাবেসে সেভ হয়েছে — সবাই দেখতে পারবে।", "ok");
         } catch (err) {
           const localRec = { ...payload, id: "local_" + Date.now(), _localOnly: true };
-          const list = readLocal(); list.unshift(localRec); writeLocal(list);
+          const list = readLocal();
+          list.unshift(localRec);
+          writeLocal(list);
           allReports.unshift(localRec);
           setStatus(`শুধু এই ফোনে সেভ হয়েছে (${err.message})`, "warn");
         }
-        e.target.reset(); reportModal.classList.remove("open"); renderFeed();
+        e.target.reset();
+        reportModal.classList.remove("open");
+        renderFeed();
       });
 
       searchInput.oninput = renderFeed;
