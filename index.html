@@ -32,6 +32,10 @@
     .status-box { background: var(--card); border: 1px dashed var(--border); border-radius: 12px; padding: 12px; text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 12px; word-break: break-word; }
     .status-box.ok { border-style: solid; background: var(--ok-bg); color: var(--ok-text); font-weight: 600; }
     .status-box.warn { border-style: solid; background: var(--warn-bg); color: var(--warn-text); font-weight: 600; }
+    .district-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .district-tile { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: left; cursor: pointer; }
+    .district-tile strong { display: block; font-size: 14px; }
+    .district-tile span { font-size: 12px; color: var(--muted); }
     .report-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
     .meta-right { display: flex; align-items: flex-start; gap: 6px; }
     .pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #e7f3ff; color: var(--blue); white-space: nowrap; }
@@ -101,6 +105,7 @@
     </div>
 
     <div id="statusBox" class="status-box">Supabase সংযোগ যাচাই হচ্ছে...</div>
+    <div id="districtGrid" class="district-grid" style="display:none;"></div>
     <div id="feedContainer"></div>
   </main>
 
@@ -190,6 +195,7 @@
       const SESSION_KEY = "khoj_sb_session_v1";
       const LOCAL_KEY = "khoj_bd_local_reports_v1";
       const feedEl = document.getElementById("feedContainer");
+      const districtGridEl = document.getElementById("districtGrid");
       const statusEl = document.getElementById("statusBox");
       const reportModal = document.getElementById("reportModal");
       const authModal = document.getElementById("authModal");
@@ -198,6 +204,7 @@
       const authStatusText = document.getElementById("authStatusText");
       const searchInput = document.getElementById("searchInput");
       const districtFilter = document.getElementById("districtFilter");
+      const districts = ["ঢাকা","জামালপুর","ময়মনসিংহ","চট্টগ্রাম","রাজশাহী","সিলেট","রংপুর","খুলনা","বরিশাল"];
       let allReports = [];
       let activeTab = "all";
 
@@ -240,6 +247,28 @@
         return { apikey: window.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, ...extra };
       }
 
+      async function compressImage(file, maxW = 900, quality = 0.72) {
+        const dataUrl = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = rej;
+          r.readAsDataURL(file);
+        });
+        const img = await new Promise((res, rej) => {
+          const i = new Image();
+          i.onload = () => res(i);
+          i.onerror = rej;
+          i.src = dataUrl;
+        });
+        const scale = Math.min(1, maxW / (img.width || maxW));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round((img.width || maxW) * scale);
+        canvas.height = Math.round((img.height || maxW) * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/jpeg", quality);
+      }
+
       document.getElementById("openReportBtn").onclick = () => reportModal.classList.add("open");
       document.getElementById("composerBtn").onclick = () => reportModal.classList.add("open");
       document.getElementById("closeReportBtn").onclick = () => reportModal.classList.remove("open");
@@ -273,6 +302,7 @@
           setSession(data);
           authModal.classList.remove("open");
           alert("অ্যাডমিন লগইন সফল হয়েছে।");
+          loadReports();
         } catch (err) {
           alert(`লগইন ব্যর্থ: ${err.message}`);
         }
@@ -301,7 +331,28 @@
         renderFeed();
       }
 
+      function renderDistrictGrid() {
+        if (activeTab !== "districts") {
+          districtGridEl.style.display = "none";
+          return;
+        }
+        districtGridEl.style.display = "grid";
+        districtGridEl.innerHTML = districts.map(d => {
+          const count = allReports.filter(r => r.district === d).length;
+          return `<button class="district-tile" type="button" data-dist="${esc(d)}"><strong>${esc(d)}</strong><span>${count} টি রিপোর্ট</span></button>`;
+        }).join("");
+        districtGridEl.querySelectorAll(".district-tile").forEach(btn => {
+          btn.onclick = () => {
+            districtFilter.value = btn.dataset.dist;
+            activeTab = "all";
+            document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === "all"));
+            renderFeed();
+          };
+        });
+      }
+
       function renderFeed() {
+        renderDistrictGrid();
         const q = (searchInput.value || "").trim().toLowerCase();
         const dist = districtFilter.value;
         const admin = isAdmin();
@@ -312,6 +363,9 @@
           return matchDist && matchTab && (!q || hay.includes(q));
         });
         feedEl.innerHTML = "";
+        if (!filtered.length && statusEl.style.display === "none") {
+          setStatus("কোনো রিপোর্ট পাওয়া যায়নি।", "");
+        }
         filtered.forEach(r => {
           const isLocal = Boolean(r._localOnly) || String(r.id || "").startsWith("local_");
           const card = document.createElement("article");
@@ -322,7 +376,8 @@
             r.mother_name ? `মাতা: ${r.mother_name}` : "",
             r.village ? `গ্রাম: ${r.village}` : "",
             r.district ? `জেলা: ${r.district}` : "",
-            r.gender ? `জেন্ডার: ${r.gender}` : ""
+            r.gender ? `জেন্ডার: ${r.gender}` : "",
+            r.contact_phone ? `ফোন: ${r.contact_phone}` : ""
           ].filter(Boolean);
           const menuHtml = (admin || isLocal) ? `<div class="menu-wrap"><button class="dots-btn" type="button">⋮</button><div class="menu-pop"><button class="menu-item del-btn" type="button">ডিলিট করুন</button></div></div>` : "";
           card.innerHTML = `
@@ -351,16 +406,20 @@
           clearTimeout(t);
           if (!res.ok) {
             const txt = await res.text().catch(() => "");
-            allReports = local; renderFeed();
-            setStatus(`Supabase রিড ত্রুটি (${res.status}): ${txt.slice(0, 120)}`, "warn"); return;
+            allReports = local;
+            setStatus(`Supabase রিড ত্রুটি (${res.status}): ${txt.slice(0, 140)}`, "warn");
+            renderFeed();
+            return;
           }
-          allReports = [...local, ...(await res.json())];
+          const rows = await res.json();
+          allReports = [...local, ...(Array.isArray(rows) ? rows : [])];
           statusEl.style.display = "none";
           renderFeed();
         } catch (err) {
           clearTimeout(t);
-          allReports = local; renderFeed();
+          allReports = local;
           setStatus(`সংযোগ ত্রুটি: ${err?.name === "AbortError" ? "Timeout" : (err?.message || "Failed to fetch")}`, "warn");
+          renderFeed();
         }
       }
 
@@ -370,7 +429,7 @@
         const file = fd.get("photo");
         let previewUrl = null;
         if (file && file.size > 0) {
-          previewUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
+          try { previewUrl = await compressImage(file); } catch { previewUrl = null; }
         }
         const payload = {
           person_name: String(fd.get("person_name") || "").trim(),
@@ -387,7 +446,7 @@
             method: "POST", headers: headers({ "Content-Type": "application/json", Prefer: "return=representation" }),
             body: JSON.stringify(payload)
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 100)}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 120)}`);
           const rows = await res.json();
           allReports.unshift(rows[0] || payload);
           setStatus("ডেটাবেসে সেভ হয়েছে — সবাই দেখতে পারবে।", "ok");
