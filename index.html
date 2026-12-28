@@ -4,132 +4,55 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Khoj BD — নিখোঁজ ও খুঁজে পাওয়া মানুষ</title>
-
   <style>
     :root {
-      --bg: #f0f2f5;
-      --card: #ffffff;
-      --text: #050505;
-      --muted: #65676b;
-      --blue: #0866ff;
-      --border: #dadde1;
-      --ok-bg: #e8f7ee;
-      --ok-text: #137333;
-      --warn-bg: #fef7e0;
-      --warn-text: #9a6700;
+      --bg: #f0f2f5; --card: #ffffff; --text: #050505; --muted: #65676b;
+      --blue: #0866ff; --border: #dadde1; --danger: #c62828;
+      --ok-bg: #e8f7ee; --ok-text: #137333; --warn-bg: #fef7e0; --warn-text: #9a6700;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 12px;
-    }
-    .brand-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .topbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--border); padding: 10px 12px; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     .brand-left { display: flex; align-items: center; gap: 10px; }
-    .brand-badge {
-      width: 34px; height: 34px; border-radius: 999px;
-      background: var(--blue); color: #fff; font-weight: 700; font-size: 18px;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
+    .brand-badge { width: 34px; height: 34px; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
     .brand-title { font-size: 20px; font-weight: 700; color: var(--blue); }
-    .btn-ghost {
-      border: 1px solid var(--border); background: #f0f2f5; color: var(--text);
-      border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
-    }
+    .btn-ghost { border: 1px solid var(--border); background: #f0f2f5; color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn-ghost.admin-on { background: var(--ok-bg); color: var(--ok-text); border-color: #b7e1c4; }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; }
-    .controls .input {
-      flex: 1 1 140px; min-width: 0; height: 38px; border: 1px solid var(--border);
-      border-radius: 999px; padding: 0 12px; background: #f0f2f5; font-size: 13.5px;
-    }
-    .controls .select {
-      flex: 0 0 96px; height: 38px; border: 1px solid var(--border);
-      border-radius: 999px; padding: 0 10px; background: #f0f2f5; font-size: 13.5px;
-    }
-    .btn-primary {
-      height: 38px; border: none; border-radius: 999px; padding: 0 14px;
-      background: var(--blue); color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer;
-    }
+    .controls .input { flex: 1 1 140px; min-width: 0; height: 38px; border: 1px solid var(--border); border-radius: 999px; padding: 0 12px; background: #f0f2f5; font-size: 13.5px; }
+    .controls .select { flex: 0 0 96px; height: 38px; border: 1px solid var(--border); border-radius: 999px; padding: 0 10px; background: #f0f2f5; font-size: 13.5px; }
+    .btn-primary { height: 38px; border: none; border-radius: 999px; padding: 0 14px; background: var(--blue); color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer; }
     .container { max-width: 640px; margin: 0 auto; padding: 12px; }
-    .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card);
-      border-radius: 12px; padding: 4px; margin-bottom: 12px; border: 1px solid var(--border);
-    }
-    .tab {
-      border: none; background: transparent; padding: 9px 6px; border-radius: 9px;
-      font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
-    }
-    .tab.active { background: #e7f3ff; color: var(--blue); }
-    .composer-card, .report-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; margin-bottom: 12px; position: relative;
-    }
-    .composer-btn {
-      width: 100%; display: flex; align-items: center; gap: 10px; border: none;
-      background: #f0f2f5; border-radius: 999px; padding: 10px 14px; text-align: left;
-      color: var(--muted); font-size: 14px; cursor: pointer;
-    }
-    .status-box {
-      background: var(--card); border: 1px dashed var(--border); border-radius: 12px;
-      padding: 12px; text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 12px;
-      word-break: break-word;
-    }
+    .composer-card, .report-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; position: relative; }
+    .composer-btn { width: 100%; display: flex; align-items: center; gap: 10px; border: none; background: #f0f2f5; border-radius: 999px; padding: 10px 14px; text-align: left; color: var(--muted); font-size: 14px; cursor: pointer; }
+    .status-box { background: var(--card); border: 1px dashed var(--border); border-radius: 12px; padding: 12px; text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 12px; word-break: break-word; }
     .status-box.ok { border-style: solid; background: var(--ok-bg); color: var(--ok-text); font-weight: 600; }
     .status-box.warn { border-style: solid; background: var(--warn-bg); color: var(--warn-text); font-weight: 600; }
-    .report-meta { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .pill {
-      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
-      background: #e7f3ff; color: var(--blue); white-space: nowrap;
-    }
+    .report-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .meta-right { display: flex; align-items: flex-start; gap: 6px; }
+    .pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #e7f3ff; color: var(--blue); white-space: nowrap; }
     .sync-pill { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
     .sync-pill.cloud { background: var(--ok-bg); color: var(--ok-text); }
     .sync-pill.local { background: var(--warn-bg); color: var(--warn-text); }
+    .menu-wrap { position: relative; }
+    .dots-btn { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--border); background: #f8f9fa; color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; }
+    .menu-pop { display: none; position: absolute; right: 0; top: 36px; z-index: 30; min-width: 140px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.14); overflow: hidden; }
+    .menu-pop.open { display: block; }
+    .menu-item { width: 100%; border: none; background: #fff; color: var(--danger); padding: 10px 12px; text-align: left; font-size: 13px; font-weight: 600; cursor: pointer; }
     .id-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
     .id-chip { font-size: 12px; background: #f0f2f5; padding: 4px 9px; border-radius: 8px; }
     .report-img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 10px; margin: 8px 0; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 200; background: rgba(15, 23, 42, 0.58);
-      display: none; align-items: flex-start; justify-content: center;
-      padding: max(16px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
-      overflow-y: auto; -webkit-overflow-scrolling: touch;
-    }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 200; background: rgba(15, 23, 42, 0.58); display: none; align-items: flex-start; justify-content: center; padding: 18px 12px 24px; overflow-y: auto; }
     .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%; max-width: 480px; background: var(--card); border-radius: 16px;
-      padding: 16px; margin: auto 0; max-height: calc(100dvh - 44px);
-      overflow-y: auto; overscroll-behavior: contain;
-    }
+    .modal-card { width: 100%; max-width: 460px; background: var(--card); border-radius: 16px; padding: 16px; margin: auto 0; max-height: calc(100dvh - 44px); overflow-y: auto; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
-    .field input, .field select, .field textarea {
-      width: 100%; border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 11px; font-size: 14px; font-family: inherit; background: #fff;
-    }
-    .modal-actions {
-      position: sticky; bottom: -16px; background: var(--card);
-      display: flex; justify-content: flex-end; gap: 8px;
-      padding: 12px 0 4px; margin-top: 12px; border-top: 1px solid var(--border);
-    }
-    .btn-cancel {
-      border: 1px solid var(--border); background: #fff; color: var(--text);
-      border-radius: 10px; padding: 9px 14px; font-weight: 600; cursor: pointer;
-    }
+    .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 14px; font-family: inherit; background: #fff; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .btn-cancel { border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 10px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
+    .btn-danger { border: none; background: var(--danger); color: #fff; border-radius: 10px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
     @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -149,31 +72,18 @@
         <option value="ঢাকা">ঢাকা</option>
         <option value="জামালপুর">জামালপুর</option>
         <option value="ময়মনসিংহ">ময়মনসিংহ</option>
-        <option value="চট্টগ্রাম">চট্টগ্রাম</option>
-        <option value="রাজশাহী">রাজশাহী</option>
-        <option value="সিলেট">সিলেট</option>
-        <option value="রংপুর">রংপুর</option>
-        <option value="খুলনা">খুলনা</option>
-        <option value="বরিশাল">বরিশাল</option>
       </select>
       <button id="openReportBtn" class="btn-primary" type="button">+ রিপোর্ট দিন</button>
     </div>
   </header>
 
   <main class="container">
-    <div class="tabs">
-      <button class="tab active" data-tab="all" type="button">ফিড</button>
-      <button class="tab" data-tab="districts" type="button">জেলাসমূহ</button>
-      <button class="tab" data-tab="found" type="button">খুঁজে পাওয়া ও ছবি</button>
-    </div>
-
     <div class="composer-card">
       <button id="composerBtn" class="composer-btn" type="button">
         <span class="brand-badge" style="width:28px;height:28px;font-size:15px;">+</span>
         <span>নিখোঁজ বা খুঁজে পাওয়া কারও তথ্য ও ছবি পোস্ট করুন...</span>
       </button>
     </div>
-
     <div id="statusBox" class="status-box">Supabase সংযোগ যাচাই হচ্ছে...</div>
     <div id="feedContainer"></div>
   </main>
@@ -182,80 +92,44 @@
     <div class="modal-card">
       <h3 style="margin:0 0 12px;">নতুন রিপোর্ট জমা দিন</h3>
       <form id="reportForm">
-        <div class="field">
-          <label>নাম *</label>
-          <input name="person_name" required placeholder="যেমন: আব্দুল্লাহ" />
+        <div class="field"><label>নাম *</label><input name="person_name" required /></div>
+        <div class="grid-2">
+          <div class="field"><label>পিতার নাম</label><input name="father_name" /></div>
+          <div class="field"><label>মাতার নাম</label><input name="mother_name" /></div>
         </div>
         <div class="grid-2">
-          <div class="field">
-            <label>পিতার নাম</label>
-            <input name="father_name" placeholder="যেমন: রাহাত ইসলাম" />
-          </div>
-          <div class="field">
-            <label>মাতার নাম</label>
-            <input name="mother_name" placeholder="যেমন: আমাতুল্লাহ" />
-          </div>
+          <div class="field"><label>গ্রামের নাম</label><input name="village" /></div>
+          <div class="field"><label>জেলা *</label><select name="district" required><option value="ঢাকা">ঢাকা</option><option value="জামালপুর">জামালপুর</option><option value="ময়মনসিংহ">ময়মনসিংহ</option></select></div>
         </div>
         <div class="grid-2">
-          <div class="field">
-            <label>গ্রামের নাম</label>
-            <input name="village" placeholder="যেমন: কলাবাধা" />
-          </div>
-          <div class="field">
-            <label>জেলা *</label>
-            <select name="district" required>
-              <option value="ঢাকা">ঢাকা</option>
-              <option value="জামালপুর">জামালপুর</option>
-              <option value="ময়মনসিংহ">ময়মনসিংহ</option>
-              <option value="চট্টগ্রাম">চট্টগ্রাম</option>
-              <option value="রাজশাহী">রাজশাহী</option>
-              <option value="সিলেট">সিলেট</option>
-              <option value="রংপুর">রংপুর</option>
-              <option value="খুলনা">খুলনা</option>
-              <option value="বরিশাল">বরিশাল</option>
-            </select>
-          </div>
+          <div class="field"><label>জেন্ডার *</label><select name="gender" required><option value="পুরুষ">পুরুষ</option><option value="মহিলা">মহিলা</option><option value="শিশু">শিশু</option></select></div>
+          <div class="field"><label>বয়স</label><input name="age" type="number" min="0" max="120" /></div>
         </div>
         <div class="grid-2">
-          <div class="field">
-            <label>জেন্ডার *</label>
-            <select name="gender" required>
-              <option value="পুরুষ">পুরুষ</option>
-              <option value="মহিলা">মহিলা</option>
-              <option value="শিশু (ছেলে)">শিশু (ছেলে)</option>
-              <option value="শিশু (মেয়ে)">শিশু (মেয়ে)</option>
-              <option value="অন্যান্য">অন্যান্য</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>বয়স</label>
-            <input name="age" type="number" min="0" max="120" placeholder="যেমন: ৮" />
-          </div>
+          <div class="field"><label>অবস্থা</label><select name="status"><option value="নিখোঁজ">নিখোঁজ</option><option value="খুঁজে পাওয়া গেছে">খুঁজে পাওয়া গেছে</option></select></div>
+          <div class="field"><label>যোগাযোগের নম্বর</label><input name="contact_phone" /></div>
         </div>
-        <div class="grid-2">
-          <div class="field">
-            <label>অবস্থা</label>
-            <select name="status">
-              <option value="নিখোঁজ">নিখোঁজ</option>
-              <option value="খুঁজে পাওয়া গেছে">খুঁজে পাওয়া গেছে</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>যোগাযোগের নম্বর (মাস্কড)</label>
-            <input name="contact_phone" placeholder="01XXXXXXXXX" />
-          </div>
-        </div>
-        <div class="field">
-          <label>বিবরণ / সর্বশেষ অবস্থান ও বিশেষ চিহ্ন *</label>
-          <textarea name="description" rows="3" required placeholder="কখন, কোথায় দেখা গেছে, পোশাক বা চেনার চিহ্ন..."></textarea>
-        </div>
-        <div class="field">
-          <label>ছবি (ঐচ্ছিক)</label>
-          <input name="photo" type="file" accept="image/*" />
-        </div>
+        <div class="field"><label>বিবরণ *</label><textarea name="description" rows="3" required></textarea></div>
+        <div class="field"><label>ছবি (ঐচ্ছিক)</label><input name="photo" type="file" accept="image/*" /></div>
         <div class="modal-actions">
           <button id="closeReportBtn" class="btn-cancel" type="button">বাতিল</button>
           <button class="btn-primary" type="submit">পোস্ট করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px;">অ্যাডমিন লগইন</h3>
+      <p id="authStatusText" style="margin:0 0 12px;font-size:13px;color:#65676b;">Supabase Auth ইমেইল ও পাসওয়ার্ড দিন।</p>
+      <form id="authForm">
+        <div class="field"><label>ইমেইল</label><input id="authEmail" type="email" required value="rifathasan76768@gmail.com" /></div>
+        <div class="field"><label>পাসওয়ার্ড</label><input id="authPassword" type="password" required /></div>
+        <div class="modal-actions">
+          <button id="logoutBtn" class="btn-danger" type="button" style="display:none;">লগআউট</button>
+          <button id="closeAuthBtn" class="btn-cancel" type="button">বন্ধ</button>
+          <button class="btn-primary" type="submit">লগইন</button>
         </div>
       </form>
     </div>
@@ -267,88 +141,126 @@
     window.KHOJ_REPORTS_TABLE = "reports";
     window.KHOJ_ADMIN_EMAIL = "rifathasan76768@gmail.com";
   </script>
-
   <script>
     (function () {
+      const SESSION_KEY = "khoj_sb_session_v1";
+      const LOCAL_KEY = "khoj_bd_local_reports_v1";
       const feedEl = document.getElementById("feedContainer");
       const statusEl = document.getElementById("statusBox");
-      const modalEl = document.getElementById("reportModal");
-      const formEl = document.getElementById("reportForm");
+      const reportModal = document.getElementById("reportModal");
+      const authModal = document.getElementById("authModal");
+      const authBtn = document.getElementById("authBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const authStatusText = document.getElementById("authStatusText");
       const searchInput = document.getElementById("searchInput");
       const districtFilter = document.getElementById("districtFilter");
-      const LOCAL_KEY = "khoj_bd_local_reports_v1";
-      const SESSION_KEY = "khoj_sb_session_v1";
       let allReports = [];
-      let activeTab = "all";
 
+      function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; } }
+      function setSession(s) {
+        if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+        else localStorage.removeItem(SESSION_KEY);
+        updateAuthUI();
+      }
+      function isAdmin() {
+        const s = getSession();
+        return Boolean(s?.access_token && String(s?.user?.email || "").toLowerCase() === String(window.KHOJ_ADMIN_EMAIL).toLowerCase());
+      }
+      function updateAuthUI() {
+        const s = getSession();
+        if (isAdmin()) {
+          authBtn.textContent = "অ্যাডমিন ✓";
+          authBtn.classList.add("admin-on");
+          logoutBtn.style.display = "inline-block";
+          authStatusText.textContent = `লগইন আছে: ${s.user.email}`;
+        } else {
+          authBtn.textContent = "লগইন / অ্যাডমিন";
+          authBtn.classList.remove("admin-on");
+          logoutBtn.style.display = "none";
+          authStatusText.textContent = "Supabase Auth ইমেইল ও পাসওয়ার্ড দিন।";
+        }
+        renderFeed();
+      }
       function setStatus(msg, mode) {
         statusEl.className = "status-box" + (mode ? ` ${mode}` : "");
         statusEl.textContent = msg;
         statusEl.style.display = "block";
       }
-      function readLocal() {
-        try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch { return []; }
+      function readLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch { return []; } }
+      function writeLocal(list) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list.slice(0, 50))); } catch {} }
+      function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+      function headers(extra = {}) {
+        const s = getSession();
+        const token = s?.access_token || window.SUPABASE_ANON_KEY;
+        return { apikey: window.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, ...extra };
       }
-      function writeLocal(list) {
-        try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list.slice(0, 50))); } catch {}
-      }
-      function getBearerToken() {
+
+      document.getElementById("openReportBtn").onclick = () => reportModal.classList.add("open");
+      document.getElementById("composerBtn").onclick = () => reportModal.classList.add("open");
+      document.getElementById("closeReportBtn").onclick = () => reportModal.classList.remove("open");
+      reportModal.onclick = e => { if (e.target === reportModal) reportModal.classList.remove("open"); };
+      authBtn.onclick = () => authModal.classList.add("open");
+      document.getElementById("closeAuthBtn").onclick = () => authModal.classList.remove("open");
+      authModal.onclick = e => { if (e.target === authModal) authModal.classList.remove("open"); };
+      logoutBtn.onclick = () => { setSession(null); authModal.classList.remove("open"); };
+
+      document.getElementById("authForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("authEmail").value.trim();
+        const password = document.getElementById("authPassword").value;
         try {
-          const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-          if (sess?.access_token) return sess.access_token;
-        } catch {}
-        return window.SUPABASE_ANON_KEY;
-      }
-      function esc(s) {
-        return String(s || "").replace(/[&<>"']/g, (m) => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-        }[m]));
-      }
-      function getOwnerKey() {
-        let id = localStorage.getItem("khoj_bd_device_owner_id");
-        if (!id) {
-          id = "dev_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
-          localStorage.setItem("khoj_bd_device_owner_id", id);
+          const res = await fetch(`${window.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+            method: "POST",
+            headers: { apikey: window.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
+          setSession(data);
+          authModal.classList.remove("open");
+          alert("অ্যাডমিন লগইন সফল হয়েছে।");
+        } catch (err) {
+          alert(`লগইন ব্যর্থ: ${err.message}`);
         }
-        return id;
-      }
+      };
 
-      document.getElementById("openReportBtn").onclick = () => modalEl.classList.add("open");
-      document.getElementById("composerBtn").onclick = () => modalEl.classList.add("open");
-      document.getElementById("closeReportBtn").onclick = () => modalEl.classList.remove("open");
-      modalEl.onclick = (e) => { if (e.target === modalEl) modalEl.classList.remove("open"); };
-
-      document.querySelectorAll(".tab").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-          tab.classList.add("active");
-          activeTab = tab.dataset.tab || "all";
-          renderFeed();
-        });
+      document.addEventListener("click", (e) => {
+        const dots = e.target.closest(".dots-btn");
+        document.querySelectorAll(".menu-pop.open").forEach(p => { if (!dots || p !== dots.nextElementSibling) p.classList.remove("open"); });
+        if (dots) dots.nextElementSibling.classList.toggle("open");
       });
+
+      async function deleteReport(id, isLocal) {
+        if (isLocal) {
+          writeLocal(readLocal().filter(r => String(r.id) !== String(id)));
+          allReports = allReports.filter(r => String(r.id) !== String(id));
+          renderFeed();
+          return;
+        }
+        if (!isAdmin()) { authModal.classList.add("open"); return; }
+        if (!confirm("এই পোস্টটি স্থায়ীভাবে ডিলিট করবেন?")) return;
+        const res = await fetch(`${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}?id=eq.${encodeURIComponent(id)}`, {
+          method: "DELETE", headers: headers()
+        });
+        if (!res.ok) { alert(`ডিলিট ব্যর্থ (${res.status})`); return; }
+        allReports = allReports.filter(r => String(r.id) !== String(id));
+        renderFeed();
+      }
 
       function renderFeed() {
         const q = (searchInput.value || "").trim().toLowerCase();
         const dist = districtFilter.value;
-
-        const filtered = allReports.filter((r) => {
+        const admin = isAdmin();
+        const filtered = allReports.filter(r => {
           const matchDist = dist === "সব" || r.district === dist;
-          const matchTab = activeTab !== "found" || (r.status === "খুঁজে পাওয়া গেছে" || Boolean(r.image_url));
           const hay = `${r.person_name || ""} ${r.village || ""} ${r.district || ""} ${r.description || ""}`.toLowerCase();
-          return matchDist && matchTab && (!q || hay.includes(q));
+          return matchDist && (!q || hay.includes(q));
         });
-
         feedEl.innerHTML = "";
-        if (!filtered.length) return;
-
-        filtered.forEach((r) => {
+        filtered.forEach(r => {
           const isLocal = Boolean(r._localOnly) || String(r.id || "").startsWith("local_");
           const card = document.createElement("article");
           card.className = "report-card";
-          if (r.id !== undefined && r.id !== null) {
-            card.setAttribute("data-id", String(r.id));
-          }
-
           const chips = [
             r.father_name ? `পিতা: ${r.father_name}` : "",
             r.mother_name ? `মাতা: ${r.mother_name}` : "",
@@ -356,131 +268,86 @@
             r.district ? `জেলা: ${r.district}` : "",
             r.gender ? `জেন্ডার: ${r.gender}` : ""
           ].filter(Boolean);
-
+          const menuHtml = (admin || isLocal) ? `<div class="menu-wrap"><button class="dots-btn" type="button">⋮</button><div class="menu-pop"><button class="menu-item del-btn" type="button">ডিলিট করুন</button></div></div>` : "";
           card.innerHTML = `
             <div class="report-meta">
-              <div>
-                <strong>${esc(r.person_name || "অজানা")}</strong>
-                ${r.age ? ` · ${esc(r.age)} বছর` : ""}
-                <div style="font-size:12px;color:#65676b;">${esc(r.district || "")}</div>
-              </div>
-              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-                <span class="pill">${esc(r.status || "নিখোঁজ")}</span>
-                <span class="sync-pill ${isLocal ? "local" : "cloud"}">${isLocal ? "শুধু এই ফোনে" : "সবাই দেখবে"}</span>
-              </div>
+              <div><strong>${esc(r.person_name || "অজানা")}</strong>${r.age ? ` · ${esc(r.age)} বছর` : ""}<div style="font-size:12px;color:#65676b;">${esc(r.district || "")}</div></div>
+              <div class="meta-right"><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><span class="pill">${esc(r.status || "নিখোঁজ")}</span><span class="sync-pill ${isLocal ? "local" : "cloud"}">${isLocal ? "শুধু এই ফোনে" : "সবাই দেখবে"}</span></div>${menuHtml}</div>
             </div>
             ${chips.length ? `<div class="id-chips">${chips.map(c => `<span class="id-chip">${esc(c)}</span>`).join("")}</div>` : ""}
             <p style="margin:0 0 8px;line-height:1.5;">${esc(r.description || "")}</p>
             ${r.image_url ? `<img class="report-img" src="${esc(r.image_url)}" alt="" />` : ""}
           `;
+          const delBtn = card.querySelector(".del-btn");
+          if (delBtn) delBtn.onclick = () => deleteReport(r.id, isLocal);
           feedEl.appendChild(card);
         });
       }
 
       async function loadReports() {
         const local = readLocal().map(x => ({ ...x, _localOnly: true }));
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 10000);
-
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 10000);
         try {
-          const res = await fetch(
-            `${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}?select=*&order=created_at.desc`,
-            {
-              signal: controller.signal,
-              headers: {
-                apikey: window.SUPABASE_ANON_KEY,
-                Authorization: `Bearer ${getBearerToken()}`
-              }
-            }
-          );
-          clearTimeout(timer);
-
+          const res = await fetch(`${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}?select=*&order=created_at.desc`, {
+            signal: ctrl.signal, headers: headers()
+          });
+          clearTimeout(t);
           if (!res.ok) {
-            const txt = await res.text().catch(() => "");
-            allReports = local;
-            renderFeed();
-            setStatus(`Supabase রিড ত্রুটি (${res.status}): ${txt.slice(0, 120)}`, "warn");
-            return;
+            allReports = local; renderFeed();
+            setStatus(`Supabase রিড ত্রুটি (${res.status})`, "warn"); return;
           }
-          const rows = await res.json();
-          allReports = [...local, ...rows];
+          allReports = [...local, ...(await res.json())];
           statusEl.style.display = "none";
           renderFeed();
         } catch (err) {
-          clearTimeout(timer);
-          allReports = local;
-          renderFeed();
-          const reason = err?.name === "AbortError" ? "সময় শেষ (Timeout)" : (err?.message || "Failed to fetch");
-          setStatus(`সংযোগ ত্রুটি: ${reason}`, "warn");
+          clearTimeout(t);
+          allReports = local; renderFeed();
+          setStatus(`সংযোগ ত্রুটি: ${err?.name === "AbortError" ? "Timeout" : (err?.message || "Failed to fetch")}`, "warn");
         }
       }
 
-      formEl.addEventListener("submit", async (e) => {
+      document.getElementById("reportForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const fd = new FormData(formEl);
+        const fd = new FormData(e.target);
         const file = fd.get("photo");
         let previewUrl = null;
         if (file && file.size > 0) {
-          previewUrl = await new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.readAsDataURL(file);
-          });
+          previewUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
         }
-
         const payload = {
           person_name: String(fd.get("person_name") || "").trim(),
           father_name: String(fd.get("father_name") || "").trim() || null,
           mother_name: String(fd.get("mother_name") || "").trim() || null,
           village: String(fd.get("village") || "").trim() || null,
-          district: fd.get("district"),
-          gender: fd.get("gender"),
+          district: fd.get("district"), gender: fd.get("gender"),
           age: fd.get("age") ? Number(fd.get("age")) : null,
-          status: fd.get("status"),
-          contact_phone: String(fd.get("contact_phone") || "").trim() || null,
-          description: String(fd.get("description") || "").trim(),
-          image_url: previewUrl,
-          owner_key: getOwnerKey(),
-          user_id: null
+          status: fd.get("status"), contact_phone: String(fd.get("contact_phone") || "").trim() || null,
+          description: String(fd.get("description") || "").trim(), image_url: previewUrl
         };
-
         try {
           const res = await fetch(`${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}`, {
-            method: "POST",
-            headers: {
-              apikey: window.SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${getBearerToken()}`,
-              "Content-Type": "application/json",
-              Prefer: "return=representation"
-            },
+            method: "POST", headers: headers({ "Content-Type": "application/json", Prefer: "return=representation" }),
             body: JSON.stringify(payload)
           });
-          if (!res.ok) {
-            const txt = await res.text().catch(() => "");
-            throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
-          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 100)}`);
           const rows = await res.json();
           allReports.unshift(rows[0] || payload);
           setStatus("ডেটাবেসে সেভ হয়েছে — সবাই দেখতে পারবে।", "ok");
         } catch (err) {
           const localRec = { ...payload, id: "local_" + Date.now(), _localOnly: true };
-          const list = readLocal();
-          list.unshift(localRec);
-          writeLocal(list);
+          const list = readLocal(); list.unshift(localRec); writeLocal(list);
           allReports.unshift(localRec);
-          setStatus(`শুধু এই ফোনে সেভ হয়েছে (${err?.message || "Failed to fetch"})`, "warn");
+          setStatus(`শুধু এই ফোনে সেভ হয়েছে (${err.message})`, "warn");
         }
-
-        formEl.reset();
-        modalEl.classList.remove("open");
-        renderFeed();
+        e.target.reset(); reportModal.classList.remove("open"); renderFeed();
       });
 
       searchInput.oninput = renderFeed;
       districtFilter.onchange = renderFeed;
+      updateAuthUI();
       loadReports();
     })();
   </script>
-  <script src="./khoj-patch.js?v=2"></script>
 </body>
 </html>
