@@ -6,464 +6,736 @@
   <title>Khoj BD — নিখোঁজ ও খুঁজে পাওয়া মানুষ</title>
   <style>
     :root {
-      --bg: #f0f2f5; --card: #ffffff; --text: #050505; --muted: #65676b;
-      --blue: #0866ff; --border: #dadde1; --danger: #c62828;
-      --ok-bg: #e8f7ee; --ok-text: #137333; --warn-bg: #fef7e0; --warn-text: #9a6700;
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #050505;
+      --muted: #65676b;
+      --primary: #1877f2;
+      --primary-hover: #166fe5;
+      --border: #dddfe2;
+      --success-bg: #e7f3ff;
+      --success-text: #0b66c3;
+      --danger-bg: #ffebe9;
+      --danger-text: #cf222e;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      --radius: 10px;
     }
+
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    .topbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--border); padding: 10px 12px; }
-    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .brand-left { display: flex; align-items: center; gap: 10px; }
-    .brand-badge { width: 34px; height: 34px; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
-    .brand-title { font-size: 20px; font-weight: 700; color: var(--blue); }
-    .btn-ghost { border: 1px solid var(--border); background: #f0f2f5; color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .btn-ghost.admin-on { background: var(--ok-bg); color: var(--ok-text); border-color: #b7e1c4; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
-    .controls .input { flex: 1 1 140px; min-width: 0; height: 38px; border: 1px solid var(--border); border-radius: 999px; padding: 0 12px; background: #f0f2f5; font-size: 13.5px; }
-    .controls .select { flex: 0 0 96px; height: 38px; border: 1px solid var(--border); border-radius: 999px; padding: 0 10px; background: #f0f2f5; font-size: 13.5px; }
-    .btn-primary { height: 38px; border: none; border-radius: 999px; padding: 0 14px; background: var(--blue); color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .container { max-width: 640px; margin: 0 auto; padding: 12px; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border-radius: 12px; padding: 4px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .tab { border: none; background: transparent; padding: 9px 6px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
-    .tab.active { background: #e7f3ff; color: var(--blue); }
-    .composer-card, .report-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; position: relative; }
-    .composer-btn { width: 100%; display: flex; align-items: center; gap: 10px; border: none; background: #f0f2f5; border-radius: 999px; padding: 10px 14px; text-align: left; color: var(--muted); font-size: 14px; cursor: pointer; }
-    .status-box { background: var(--card); border: 1px dashed var(--border); border-radius: 12px; padding: 12px; text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 12px; word-break: break-word; }
-    .status-box.ok { border-style: solid; background: var(--ok-bg); color: var(--ok-text); font-weight: 600; }
-    .status-box.warn { border-style: solid; background: var(--warn-bg); color: var(--warn-text); font-weight: 600; }
-    .district-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .district-tile { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: left; cursor: pointer; }
-    .district-tile strong { display: block; font-size: 14px; }
-    .district-tile span { font-size: 12px; color: var(--muted); }
-    .report-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
-    .meta-right { display: flex; align-items: flex-start; gap: 6px; }
-    .pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #e7f3ff; color: var(--blue); white-space: nowrap; }
-    .sync-pill { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
-    .sync-pill.cloud { background: var(--ok-bg); color: var(--ok-text); }
-    .sync-pill.local { background: var(--warn-bg); color: var(--warn-text); }
-    .menu-wrap { position: relative; }
-    .dots-btn { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--border); background: #f8f9fa; color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; }
-    .menu-pop { display: none; position: absolute; right: 0; top: 36px; z-index: 30; min-width: 140px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.14); overflow: hidden; }
-    .menu-pop.open { display: block; }
-    .menu-item { width: 100%; border: none; background: #fff; color: var(--danger); padding: 10px 12px; text-align: left; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .id-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
-    .id-chip { font-size: 12px; background: #f0f2f5; padding: 4px 9px; border-radius: 8px; }
-    .report-img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 10px; margin: 8px 0; }
-    .modal-backdrop { position: fixed; inset: 0; z-index: 200; background: rgba(15, 23, 42, 0.58); display: none; align-items: flex-start; justify-content: center; padding: 18px 12px 24px; overflow-y: auto; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { width: 100%; max-width: 480px; background: var(--card); border-radius: 16px; padding: 16px; margin: auto 0; max-height: calc(100dvh - 44px); overflow-y: auto; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--primary);
+    }
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+    .search-wrap {
+      flex: 1;
+      min-width: 210px;
+      max-width: 440px;
+      display: flex;
+      gap: 8px;
+    }
+    .search-wrap input, .search-wrap select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg);
+      font-size: 14px;
+      outline: none;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-soft { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+
+    /* Mobile Tabs */
+    .mobile-tabs {
+      display: none;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 6px;
+      gap: 6px;
+    }
+    .mobile-tabs button {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mobile-tabs button.active {
+      background: var(--success-bg);
+      color: var(--primary);
+    }
+
+    /* 3-Column Layout */
+    .layout {
+      max-width: 1320px;
+      margin: 14px auto;
+      padding: 0 12px 32px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr) 310px;
+      gap: 16px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+    }
+    .sticky {
+      position: sticky;
+      top: 72px;
+      max-height: calc(100vh - 88px);
+      overflow-y: auto;
+    }
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Left District List */
+    .district-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      text-align: left;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .district-btn:hover { background: var(--bg); }
+    .district-btn.active {
+      background: var(--success-bg);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .count-pill {
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* Center Feed */
+    .composer {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .composer-trigger {
+      flex: 1;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .status-banner {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f8f9fa;
+      border: 1px dashed var(--border);
+    }
+
+    .post-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .post-head {
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .post-meta-title { font-weight: 700; font-size: 15px; }
+    .post-meta-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-missing { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-found { background: var(--success-bg); color: var(--success-text); }
+    .post-body { padding: 0 14px 12px; font-size: 14px; line-height: 1.5; }
+    .post-img {
+      width: 100%;
+      max-height: 430px;
+      object-fit: cover;
+      display: block;
+      background: #eef1f4;
+    }
+    .post-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--border);
+    }
+    .post-actions button {
+      padding: 10px;
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .post-actions button:hover { background: var(--bg); color: var(--text); }
+
+    /* Right Panel: Found + Photo Wall */
+    .found-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 8px;
+      background: #f8f9fa;
+      margin-bottom: 8px;
+    }
+    .found-item img {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #dde2e7;
+      flex-shrink: 0;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .photo-grid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #eef1f4;
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
     .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
-    .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 14px; font-family: inherit; background: #fff; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-    .btn-cancel { border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 10px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
-    .btn-danger { border: none; background: var(--danger); color: #fff; border-radius: 10px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
-    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .mobile-tabs { display: flex; }
+      .layout { grid-template-columns: 1fr; }
+      .sticky { position: static; max-height: none; }
+      .col { display: none; }
+      .col.active-col { display: block; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-row">
-      <div class="brand-left">
-        <span class="brand-badge">খ</span>
-        <span class="brand-title">Khoj BD</span>
-      </div>
-      <button id="authBtn" class="btn-ghost" type="button">লগইন / অ্যাডমিন</button>
+    <div class="brand">
+      <div class="brand-badge">খ</div>
+      <span>Khoj BD</span>
     </div>
-    <div class="controls">
-      <input id="searchInput" class="input" type="search" placeholder="নাম, গ্রাম, এলাকা..." />
-      <select id="districtFilter" class="select">
-        <option value="সব">সব</option>
-        <option value="ঢাকা">ঢাকা</option>
-        <option value="জামালপুর">জামালপুর</option>
-        <option value="ময়মনসিংহ">ময়মনসিংহ</option>
-        <option value="চট্টগ্রাম">চট্টগ্রাম</option>
-        <option value="রাজশাহী">রাজশাহী</option>
-        <option value="সিলেট">সিলেট</option>
-        <option value="রংপুর">রংপুর</option>
-        <option value="খুলনা">খুলনা</option>
-        <option value="বরিশাল">বরিশাল</option>
+    <div class="search-wrap">
+      <input id="searchInput" type="search" placeholder="নাম, এলাকা বা তথ্য দিয়ে খুঁজুন..." />
+      <select id="statusFilter" aria-label="স্ট্যাটাস ফিল্টার">
+        <option value="all">সব</option>
+        <option value="missing">নিখোঁজ</option>
+        <option value="found">খুঁজে পাওয়া গেছে</option>
       </select>
-      <button id="openReportBtn" class="btn-primary" type="button">+ রিপোর্ট দিন</button>
     </div>
+    <button class="btn btn-primary" id="openModalBtn">+ রিপোর্ট দিন</button>
   </header>
 
-  <main class="container">
-    <div class="tabs">
-      <button class="tab active" data-tab="all" type="button">ফিড</button>
-      <button class="tab" data-tab="districts" type="button">জেলাসমূহ</button>
-      <button class="tab" data-tab="found" type="button">খুঁজে পাওয়া ও ছবি</button>
-    </div>
+  <nav class="mobile-tabs">
+    <button type="button" data-col="centerCol" class="active">ফিড</button>
+    <button type="button" data-col="leftCol">জেলাসমূহ</button>
+    <button type="button" data-col="rightCol">খুঁজে পাওয়া ও ছবি</button>
+  </nav>
 
-    <div class="composer-card">
-      <button id="composerBtn" class="composer-btn" type="button">
-        <span class="brand-badge" style="width:28px;height:28px;font-size:15px;">+</span>
-        <span>নিখোঁজ বা খুঁজে পাওয়া কারও তথ্য ও ছবি পোস্ট করুন...</span>
-      </button>
-    </div>
+  <main class="layout">
+    <!-- Left: Districts -->
+    <aside id="leftCol" class="col">
+      <div class="panel sticky">
+        <div class="panel-title">
+          <span>জেলাভিত্তিক তালিকা</span>
+          <button class="btn btn-soft" style="padding:4px 8px;font-size:12px;" id="resetDistrictBtn">রিসেট</button>
+        </div>
+        <div id="districtList"></div>
+      </div>
+    </aside>
 
-    <div id="statusBox" class="status-box">Supabase সংযোগ যাচাই হচ্ছে...</div>
-    <div id="districtGrid" class="district-grid" style="display:none;"></div>
-    <div id="feedContainer"></div>
+    <!-- Center: Composer + Feed -->
+    <section id="centerCol" class="col active-col">
+      <div class="panel composer">
+        <div class="brand-badge" style="width:40px;height:40px;">+</div>
+        <button class="composer-trigger" id="composerBtn">নিখোঁজ বা খুঁজে পাওয়া কারও তথ্য ও ছবি পোস্ট করুন...</button>
+      </div>
+      <div class="status-banner" id="connectionStatus">Supabase সংযোগ যাচাই হচ্ছে...</div>
+      <div id="feedContainer"></div>
+    </section>
+
+    <!-- Right: Found People + All Photos -->
+    <aside id="rightCol" class="col">
+      <div class="panel sticky">
+        <div class="panel-title">
+          <span>যাদেরকে খুঁজে পাওয়া গেছে</span>
+          <span class="count-pill" id="foundCount">0</span>
+        </div>
+        <div id="foundList"></div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+        <div class="panel-title">
+          <span>সবার ছবি গ্যালারি</span>
+          <span class="count-pill" id="photoCount">0</span>
+        </div>
+        <div class="photo-grid" id="photoGallery"></div>
+      </div>
+    </aside>
   </main>
 
-  <div id="reportModal" class="modal-backdrop">
-    <div class="modal-card">
+  <!-- Report Modal -->
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal">
       <h3 style="margin:0 0 12px;">নতুন রিপোর্ট জমা দিন</h3>
       <form id="reportForm">
-        <div class="field"><label>নাম *</label><input name="person_name" required /></div>
-        <div class="grid-2">
-          <div class="field"><label>পিতার নাম</label><input name="father_name" /></div>
-          <div class="field"><label>মাতার নাম</label><input name="mother_name" /></div>
+        <div class="field">
+          <label for="personName">নাম *</label>
+          <input id="personName" required placeholder="যেমন: আরিফ হাসান" />
         </div>
-        <div class="grid-2">
-          <div class="field"><label>গ্রামের নাম</label><input name="village" /></div>
-          <div class="field">
-            <label>জেলা *</label>
-            <select name="district" required>
-              <option value="ঢাকা">ঢাকা</option>
-              <option value="জামালপুর">জামালপুর</option>
-              <option value="ময়মনসিংহ">ময়মনসিংহ</option>
-              <option value="চট্টগ্রাম">চট্টগ্রাম</option>
-              <option value="রাজশাহী">রাজশাহী</option>
-              <option value="সিলেট">সিলেট</option>
-              <option value="রংপুর">রংপুর</option>
-              <option value="খুলনা">খুলনা</option>
-              <option value="বরিশাল">বরিশাল</option>
-            </select>
-          </div>
+        <div class="field">
+          <label for="personAge">বয়স</label>
+          <input id="personAge" type="number" min="0" max="120" placeholder="যেমন: ৮" />
         </div>
-        <div class="grid-2">
-          <div class="field">
-            <label>জেন্ডার *</label>
-            <select name="gender" required>
-              <option value="পুরুষ">পুরুষ</option>
-              <option value="মহিলা">মহিলা</option>
-              <option value="শিশু (ছেলে)">শিশু (ছেলে)</option>
-              <option value="শিশু (মেয়ে)">শিশু (মেয়ে)</option>
-              <option value="অন্যান্য">অন্যান্য</option>
-            </select>
-          </div>
-          <div class="field"><label>বয়স</label><input name="age" type="number" min="0" max="120" /></div>
+        <div class="field">
+          <label for="personDistrict">জেলা *</label>
+          <select id="personDistrict" required></select>
         </div>
-        <div class="grid-2">
-          <div class="field">
-            <label>অবস্থা</label>
-            <select name="status">
-              <option value="নিখোঁজ">নিখোঁজ</option>
-              <option value="খুঁজে পাওয়া গেছে">খুঁজে পাওয়া গেছে</option>
-            </select>
-          </div>
-          <div class="field"><label>যোগাযোগের নম্বর</label><input name="contact_phone" /></div>
+        <div class="field">
+          <label for="personStatus">অবস্থা</label>
+          <select id="personStatus">
+            <option value="missing">নিখোঁজ</option>
+            <option value="found">খুঁজে পাওয়া গেছে</option>
+          </select>
         </div>
-        <div class="field"><label>বিবরণ *</label><textarea name="description" rows="3" required></textarea></div>
-        <div class="field"><label>ছবি (ঐচ্ছিক)</label><input name="photo" type="file" accept="image/*" /></div>
+        <div class="field">
+          <label for="personPhone">যোগাযোগের নম্বর</label>
+          <input id="personPhone" type="tel" placeholder="01XXXXXXXXX" />
+        </div>
+        <div class="field">
+          <label for="personDesc">বিবরণ / সর্বশেষ অবস্থান *</label>
+          <textarea id="personDesc" rows="3" required placeholder="কখন, কোথায় দেখা গেছে বা পোশাকের বিবরণ..."></textarea>
+        </div>
+        <div class="field">
+          <label for="personPhoto">ছবি (ঐচ্ছিক)</label>
+          <input id="personPhoto" type="file" accept="image/*" />
+        </div>
         <div class="modal-actions">
-          <button id="closeReportBtn" class="btn-cancel" type="button">বাতিল</button>
-          <button class="btn-primary" type="submit">পোস্ট করুন</button>
+          <button type="button" class="btn btn-soft" id="closeModalBtn">বাতিল</button>
+          <button type="submit" class="btn btn-primary" id="submitReportBtn">পোস্ট করুন</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="authModal" class="modal-backdrop">
-    <div class="modal-card">
-      <h3 style="margin:0 0 8px;">অ্যাডমিন লগইন</h3>
-      <p id="authStatusText" style="margin:0 0 12px;font-size:13px;color:#65676b;">Supabase Auth ইমেইল ও পাসওয়ার্ড দিন।</p>
-      <form id="authForm">
-        <div class="field"><label>ইমেইল</label><input id="authEmail" type="email" required value="rifathasan76768@gmail.com" /></div>
-        <div class="field"><label>পাসওয়ার্ড</label><input id="authPassword" type="password" required /></div>
-        <div class="modal-actions">
-          <button id="logoutBtn" class="btn-danger" type="button" style="display:none;">লগআউট</button>
-          <button id="closeAuthBtn" class="btn-cancel" type="button">বন্ধ</button>
-          <button class="btn-primary" type="submit">লগইন</button>
-        </div>
-      </form>
+  <!-- Lightbox Modal -->
+  <div class="modal-backdrop" id="lightboxModal">
+    <div class="modal" style="max-width:720px;text-align:center;">
+      <img id="lightboxImg" src="" alt="বড় ছবি" style="max-width:100%;max-height:75vh;border-radius:8px;" />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-soft" id="closeLightboxBtn">বন্ধ করুন</button>
+      </div>
     </div>
   </div>
 
-  <script>
-    window.SUPABASE_URL = "https://fjmpvnzhtysaszeoqlgp.supabase.co";
-    window.SUPABASE_ANON_KEY = "sb_publishable_2-67fi82Etrn07e8lHRuAg_BpsCUPfp";
-    window.KHOJ_REPORTS_TABLE = "reports";
-    window.KHOJ_ADMIN_EMAIL = "rifathasan76768@gmail.com";
-  </script>
-  <script>
-    (function () {
-      const SESSION_KEY = "khoj_sb_session_v1";
-      const LOCAL_KEY = "khoj_bd_local_reports_v1";
-      const feedEl = document.getElementById("feedContainer");
-      const districtGridEl = document.getElementById("districtGrid");
-      const statusEl = document.getElementById("statusBox");
-      const reportModal = document.getElementById("reportModal");
-      const authModal = document.getElementById("authModal");
-      const authBtn = document.getElementById("authBtn");
-      const logoutBtn = document.getElementById("logoutBtn");
-      const authStatusText = document.getElementById("authStatusText");
-      const searchInput = document.getElementById("searchInput");
-      const districtFilter = document.getElementById("districtFilter");
-      const districts = ["ঢাকা","জামালপুর","ময়মনসিংহ","চট্টগ্রাম","রাজশাহী","সিলেট","রংপুর","খুলনা","বরিশাল"];
-      let allReports = [];
-      let activeTab = "all";
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-      function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; } }
-      function setSession(s) {
-        if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
-        else localStorage.removeItem(SESSION_KEY);
-        updateAuthUI();
-      }
-      function isAdmin() {
-        const s = getSession();
-        return Boolean(s?.access_token && String(s?.user?.email || "").toLowerCase() === String(window.KHOJ_ADMIN_EMAIL).toLowerCase());
-      }
-      function updateAuthUI() {
-        const s = getSession();
-        if (isAdmin()) {
-          authBtn.textContent = "অ্যাডমিন ✓";
-          authBtn.classList.add("admin-on");
-          logoutBtn.style.display = "inline-block";
-          authStatusText.textContent = `লগইন আছে: ${s.user.email}`;
-        } else {
-          authBtn.textContent = "লগইন / অ্যাডমিন";
-          authBtn.classList.remove("admin-on");
-          logoutBtn.style.display = "none";
-          authStatusText.textContent = "Supabase Auth ইমেইল ও পাসওয়ার্ড দিন।";
-        }
-        renderFeed();
-      }
-      function setStatus(msg, mode) {
-        statusEl.className = "status-box" + (mode ? ` ${mode}` : "");
-        statusEl.textContent = msg;
-        statusEl.style.display = "block";
-      }
-      function readLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch { return []; } }
-      function writeLocal(list) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list.slice(0, 50))); } catch {} }
-      function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
-      function headers(extra = {}) {
-        const s = getSession();
-        const token = s?.access_token || window.SUPABASE_ANON_KEY;
-        return { apikey: window.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, ...extra };
-      }
+    const SUPABASE_URL = "https://fjmpvnzhtysaszeoqlgp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_2-67fi82Etrn07e8lHRuAg_BpsCUPfp";
+    const BUCKET_NAME = "khoj-photos";
+    const TABLE_NAME = "reports";
+    const LOCAL_KEY = "khoj_bd_reports_cache_v1";
 
-      async function compressImage(file, maxW = 900, quality = 0.72) {
-        const dataUrl = await new Promise((res, rej) => {
-          const r = new FileReader();
-          r.onload = () => res(r.result);
-          r.onerror = rej;
-          r.readAsDataURL(file);
-        });
-        const img = await new Promise((res, rej) => {
-          const i = new Image();
-          i.onload = () => res(i);
-          i.onerror = rej;
-          i.src = dataUrl;
-        });
-        const scale = Math.min(1, maxW / (img.width || maxW));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round((img.width || maxW) * scale);
-        canvas.height = Math.round((img.height || maxW) * scale);
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        return canvas.toDataURL("image/jpeg", quality);
+    const DISTRICTS = [
+      "ঢাকা","গাজীপুর","নারায়ণগঞ্জ","মানিকগঞ্জ","মুন্সিগঞ্জ","নরসিংদী","টাঙ্গাইল","কিশোরগঞ্জ","ফরিদপুর","গোপালগঞ্জ","মাদারীপুর","রাজবাড়ী","শরীয়তপুর",
+      "চট্টগ্রাম","কক্সবাজার","কুমিল্লা","ব্রাহ্মণবাড়িয়া","চাঁদপুর","ফেনী","লক্ষ্মীপুর","নোয়াখালী","রাঙ্গামাটি","খাগড়াছড়ি","বান্দরবান",
+      "রাজশাহী","বগুড়া","জয়পুরহাট","নওগাঁ","নাটোর","চাঁপাইনবাবগঞ্জ","পাবনা","সিরাজগঞ্জ",
+      "খুলনা","বাগেরহাট","চুয়াডাঙ্গা","যশোর","ঝিনাইদহ","কুষ্টিয়া","মাগুরা","মেহেরপুর","নড়াইল","সাতক্ষীরা",
+      "সিলেট","হবিগঞ্জ","মৌলভীবাজার","সুনামগঞ্জ",
+      "রংপুর","দিনাজপুর","গাইবান্ধা","কুড়িগ্রাম","লালমনিরহাট","নীলফামারী","পঞ্চগড়","ঠাকুরগাঁও",
+      "বরিশাল","বরগুনা","ভোলা","ঝালকাঠি","পটুয়াখালী","পিরোজপুর",
+      "ময়মনসিংহ","জামালপুর","নেত্রকোণা","শেরপুর"
+    ];
+
+    const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='260'%3E%3Crect width='100%25' height='100%25' fill='%23eef1f4'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2365676b' font-size='18'%3Eছবি পাওয়া যায়নি%3C/text%3E%3C/svg%3E";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let reports = [];
+    let selectedDistrict = "ALL";
+    let isCloudConnected = false;
+
+    const els = {
+      districtList: document.getElementById("districtList"),
+      personDistrict: document.getElementById("personDistrict"),
+      feedContainer: document.getElementById("feedContainer"),
+      foundList: document.getElementById("foundList"),
+      foundCount: document.getElementById("foundCount"),
+      photoGallery: document.getElementById("photoGallery"),
+      photoCount: document.getElementById("photoCount"),
+      searchInput: document.getElementById("searchInput"),
+      statusFilter: document.getElementById("statusFilter"),
+      connectionStatus: document.getElementById("connectionStatus"),
+      reportModal: document.getElementById("reportModal"),
+      reportForm: document.getElementById("reportForm"),
+      lightboxModal: document.getElementById("lightboxModal"),
+      lightboxImg: document.getElementById("lightboxImg")
+    };
+
+    function escapeHtml(str = "") {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function initDistrictSelect() {
+      els.personDistrict.innerHTML = DISTRICTS.map(d => `<option value="${d}">${d}</option>`).join("");
+    }
+
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch { return []; }
+    }
+
+    function saveCache(items) {
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(items)); } catch {}
+    }
+
+    async function fetchReports() {
+      try {
+        const { data, error } = await supabase
+          .from(TABLE_NAME)
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        reports = Array.isArray(data) ? data : [];
+        isCloudConnected = true;
+        saveCache(reports);
+        els.connectionStatus.textContent = `Supabase Cloud যুক্ত (${reports.length}টি রিপোর্ট)`;
+      } catch (err) {
+        reports = loadCache();
+        isCloudConnected = false;
+        els.connectionStatus.textContent = `লোকাল মোড চালু (টেবিল/পলিসি চেক করুন: ${err.message || "offline"})`;
       }
+      renderAll();
+    }
 
-      document.getElementById("openReportBtn").onclick = () => reportModal.classList.add("open");
-      document.getElementById("composerBtn").onclick = () => reportModal.classList.add("open");
-      document.getElementById("closeReportBtn").onclick = () => reportModal.classList.remove("open");
-      reportModal.onclick = e => { if (e.target === reportModal) reportModal.classList.remove("open"); };
-      authBtn.onclick = () => authModal.classList.add("open");
-      document.getElementById("closeAuthBtn").onclick = () => authModal.classList.remove("open");
-      authModal.onclick = e => { if (e.target === authModal) authModal.classList.remove("open"); };
-      logoutBtn.onclick = () => { setSession(null); authModal.classList.remove("open"); };
+    function getFilteredReports() {
+      const q = els.searchInput.value.trim().toLowerCase();
+      const st = els.statusFilter.value;
+      return reports.filter(r => {
+        const matchDistrict = selectedDistrict === "ALL" || r.district === selectedDistrict;
+        const matchStatus = st === "all" || (r.status || "missing") === st;
+        const hay = `${r.name || ""} ${r.district || ""} ${r.description || ""} ${r.phone || ""}`.toLowerCase();
+        const matchQuery = !q || hay.includes(q);
+        return matchDistrict && matchStatus && matchQuery;
+      });
+    }
 
-      document.querySelectorAll(".tab").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-          tab.classList.add("active");
-          activeTab = tab.dataset.tab || "all";
-          renderFeed();
+    function renderDistricts() {
+      const counts = {};
+      for (const r of reports) {
+        if (r.district) counts[r.district] = (counts[r.district] || 0) + 1;
+      }
+      const allBtn = `
+        <button type="button" class="district-btn ${selectedDistrict === "ALL" ? "active" : ""}" data-district="ALL">
+          <span>সব জেলা</span>
+          <span class="count-pill">${reports.length}</span>
+        </button>`;
+      const items = DISTRICTS.map(d => `
+        <button type="button" class="district-btn ${selectedDistrict === d ? "active" : ""}" data-district="${d}">
+          <span>${d}</span>
+          <span class="count-pill">${counts[d] || 0}</span>
+        </button>`).join("");
+      els.districtList.innerHTML = allBtn + items;
+
+      els.districtList.querySelectorAll(".district-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedDistrict = btn.dataset.district;
+          renderAll();
         });
       });
+    }
 
-      document.getElementById("authForm").onsubmit = async (e) => {
-        e.preventDefault();
-        const email = document.getElementById("authEmail").value.trim();
-        const password = document.getElementById("authPassword").value;
-        try {
-          const res = await fetch(`${window.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-            method: "POST",
-            headers: { apikey: window.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password })
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
-          setSession(data);
-          authModal.classList.remove("open");
-          alert("অ্যাডমিন লগইন সফল হয়েছে।");
-          loadReports();
-        } catch (err) {
-          alert(`লগইন ব্যর্থ: ${err.message}`);
-        }
-      };
-
-      document.addEventListener("click", (e) => {
-        const dots = e.target.closest(".dots-btn");
-        document.querySelectorAll(".menu-pop.open").forEach(p => { if (!dots || p !== dots.nextElementSibling) p.classList.remove("open"); });
-        if (dots) dots.nextElementSibling.classList.toggle("open");
-      });
-
-      async function deleteReport(id, isLocal) {
-        if (isLocal) {
-          writeLocal(readLocal().filter(r => String(r.id) !== String(id)));
-          allReports = allReports.filter(r => String(r.id) !== String(id));
-          renderFeed();
-          return;
-        }
-        if (!isAdmin()) { authModal.classList.add("open"); return; }
-        if (!confirm("এই পোস্টটি স্থায়ীভাবে ডিলিট করবেন?")) return;
-        const res = await fetch(`${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}?id=eq.${encodeURIComponent(id)}`, {
-          method: "DELETE", headers: headers()
-        });
-        if (!res.ok) { alert(`ডিলিট ব্যর্থ (${res.status})`); return; }
-        allReports = allReports.filter(r => String(r.id) !== String(id));
-        renderFeed();
+    function renderFeed() {
+      const list = getFilteredReports();
+      if (!list.length) {
+        els.feedContainer.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted);">কোনো রিপোর্ট পাওয়া যায়নি।</div>`;
+        return;
       }
 
-      function renderDistrictGrid() {
-        if (activeTab !== "districts") {
-          districtGridEl.style.display = "none";
-          return;
-        }
-        districtGridEl.style.display = "grid";
-        districtGridEl.innerHTML = districts.map(d => {
-          const count = allReports.filter(r => r.district === d).length;
-          return `<button class="district-tile" type="button" data-dist="${esc(d)}"><strong>${esc(d)}</strong><span>${count} টি রিপোর্ট</span></button>`;
-        }).join("");
-        districtGridEl.querySelectorAll(".district-tile").forEach(btn => {
-          btn.onclick = () => {
-            districtFilter.value = btn.dataset.dist;
-            activeTab = "all";
-            document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === "all"));
-            renderFeed();
-          };
-        });
-      }
+      els.feedContainer.innerHTML = list.map((r, idx) => {
+        const isFound = (r.status || "missing") === "found";
+        const badgeClass = isFound ? "badge-found" : "badge-missing";
+        const badgeText = isFound ? "খুঁজে পাওয়া গেছে" : "নিখোঁজ";
+        const photoUrl = r.photo_url || FALLBACK_IMG;
+        const dateText = r.created_at ? new Date(r.created_at).toLocaleString("bn-BD") : "সম্প্রতি";
 
-      function renderFeed() {
-        renderDistrictGrid();
-        const q = (searchInput.value || "").trim().toLowerCase();
-        const dist = districtFilter.value;
-        const admin = isAdmin();
-        const filtered = allReports.filter(r => {
-          const matchDist = dist === "সব" || r.district === dist;
-          const matchTab = activeTab !== "found" || (r.status === "খুঁজে পাওয়া গেছে" || Boolean(r.image_url));
-          const hay = `${r.person_name || ""} ${r.village || ""} ${r.district || ""} ${r.description || ""}`.toLowerCase();
-          return matchDist && matchTab && (!q || hay.includes(q));
-        });
-        feedEl.innerHTML = "";
-        if (!filtered.length && statusEl.style.display === "none") {
-          setStatus("কোনো রিপোর্ট পাওয়া যায়নি।", "");
-        }
-        filtered.forEach(r => {
-          const isLocal = Boolean(r._localOnly) || String(r.id || "").startsWith("local_");
-          const card = document.createElement("article");
-          card.className = "report-card";
-          if (r.id !== undefined && r.id !== null) card.setAttribute("data-id", String(r.id));
-          const chips = [
-            r.father_name ? `পিতা: ${r.father_name}` : "",
-            r.mother_name ? `মাতা: ${r.mother_name}` : "",
-            r.village ? `গ্রাম: ${r.village}` : "",
-            r.district ? `জেলা: ${r.district}` : "",
-            r.gender ? `জেন্ডার: ${r.gender}` : "",
-            r.contact_phone ? `ফোন: ${r.contact_phone}` : ""
-          ].filter(Boolean);
-          const menuHtml = (admin || isLocal) ? `<div class="menu-wrap"><button class="dots-btn" type="button">⋮</button><div class="menu-pop"><button class="menu-item del-btn" type="button">ডিলিট করুন</button></div></div>` : "";
-          card.innerHTML = `
-            <div class="report-meta">
-              <div><strong>${esc(r.person_name || "অজানা")}</strong>${r.age ? ` · ${esc(r.age)} বছর` : ""}<div style="font-size:12px;color:#65676b;">${esc(r.district || "")}</div></div>
-              <div class="meta-right"><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><span class="pill">${esc(r.status || "নিখোঁজ")}</span><span class="sync-pill ${isLocal ? "local" : "cloud"}">${isLocal ? "শুধু এই ফোনে" : "সবাই দেখবে"}</span></div>${menuHtml}</div>
+        return `
+          <article class="post-card">
+            <div class="post-head">
+              <div>
+                <div class="post-meta-title">${escapeHtml(r.name || "নাম অজানা")}${r.age ? ` (${escapeHtml(r.age)} বছর)` : ""}</div>
+                <div class="post-meta-sub">জেলা: ${escapeHtml(r.district || "অজানা")} • ${dateText}${r.phone ? ` • ফোন: ${escapeHtml(r.phone)}` : ""}</div>
+              </div>
+              <span class="badge ${badgeClass}">${badgeText}</span>
             </div>
-            ${chips.length ? `<div class="id-chips">${chips.map(c => `<span class="id-chip">${esc(c)}</span>`).join("")}</div>` : ""}
-            <p style="margin:0 0 8px;line-height:1.5;">${esc(r.description || "")}</p>
-            ${r.image_url ? `<img class="report-img" src="${esc(r.image_url)}" alt="" />` : ""}
-          `;
-          const delBtn = card.querySelector(".del-btn");
-          if (delBtn) delBtn.onclick = () => deleteReport(r.id, isLocal);
-          feedEl.appendChild(card);
-        });
-      }
+            <div class="post-body">${escapeHtml(r.description || "")}</div>
+            <img class="post-img" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(r.name || "ছবি")}" data-lightbox="${escapeHtml(photoUrl)}" />
+            <div class="post-actions">
+              <button type="button" data-toggle-idx="${idx}">${isFound ? "নিখোঁজ হিসেবে চিহ্নিত করুন" : "খুঁজে পাওয়া গেছে মার্ক করুন"}</button>
+              <button type="button" data-share-idx="${idx}">শেয়ার করুন</button>
+            </div>
+          </article>`;
+      }).join("");
 
-      async function loadReports() {
-        const local = readLocal().map(x => ({ ...x, _localOnly: true }));
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 10000);
-        try {
-          const res = await fetch(`${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}?select=*&order=created_at.desc`, {
-            signal: ctrl.signal, headers: headers()
-          });
-          clearTimeout(t);
-          if (!res.ok) {
-            const txt = await res.text().catch(() => "");
-            allReports = local;
-            setStatus(`Supabase রিড ত্রুটি (${res.status}): ${txt.slice(0, 140)}`, "warn");
-            renderFeed();
-            return;
-          }
-          const rows = await res.json();
-          allReports = [...local, ...(Array.isArray(rows) ? rows : [])];
-          statusEl.style.display = "none";
-          renderFeed();
-        } catch (err) {
-          clearTimeout(t);
-          allReports = local;
-          setStatus(`সংযোগ ত্রুটি: ${err?.name === "AbortError" ? "Timeout" : (err?.message || "Failed to fetch")}`, "warn");
-          renderFeed();
-        }
-      }
-
-      document.getElementById("reportForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const file = fd.get("photo");
-        let previewUrl = null;
-        if (file && file.size > 0) {
-          try { previewUrl = await compressImage(file); } catch { previewUrl = null; }
-        }
-        const payload = {
-          person_name: String(fd.get("person_name") || "").trim(),
-          father_name: String(fd.get("father_name") || "").trim() || null,
-          mother_name: String(fd.get("mother_name") || "").trim() || null,
-          village: String(fd.get("village") || "").trim() || null,
-          district: fd.get("district"), gender: fd.get("gender"),
-          age: fd.get("age") ? Number(fd.get("age")) : null,
-          status: fd.get("status"), contact_phone: String(fd.get("contact_phone") || "").trim() || null,
-          description: String(fd.get("description") || "").trim(), image_url: previewUrl
-        };
-        try {
-          const res = await fetch(`${window.SUPABASE_URL}/rest/v1/${window.KHOJ_REPORTS_TABLE}`, {
-            method: "POST", headers: headers({ "Content-Type": "application/json", Prefer: "return=representation" }),
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 120)}`);
-          const rows = await res.json();
-          allReports.unshift(rows[0] || payload);
-          setStatus("ডেটাবেসে সেভ হয়েছে — সবাই দেখতে পারবে।", "ok");
-        } catch (err) {
-          const localRec = { ...payload, id: "local_" + Date.now(), _localOnly: true };
-          const list = readLocal(); list.unshift(localRec); writeLocal(list);
-          allReports.unshift(localRec);
-          setStatus(`শুধু এই ফোনে সেভ হয়েছে (${err.message})`, "warn");
-        }
-        e.target.reset(); reportModal.classList.remove("open"); renderFeed();
+      els.feedContainer.querySelectorAll("[data-lightbox]").forEach(img => {
+        img.addEventListener("click", () => openLightbox(img.dataset.lightbox));
       });
 
-      searchInput.oninput = renderFeed;
-      districtFilter.onchange = renderFeed;
-      updateAuthUI();
-      loadReports();
-    })();
+      els.feedContainer.querySelectorAll("[data-toggle-idx]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const item = list[Number(btn.dataset.toggleIdx)];
+          if (!item) return;
+          const nextStatus = item.status === "found" ? "missing" : "found";
+          item.status = nextStatus;
+          if (isCloudConnected && item.id) {
+            await supabase.from(TABLE_NAME).update({ status: nextStatus }).eq("id", item.id);
+          }
+          saveCache(reports);
+          renderAll();
+        });
+      });
+
+      els.feedContainer.querySelectorAll("[data-share-idx]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const item = list[Number(btn.dataset.toggleIdx)];
+          const text = `Khoj BD: ${item?.name || ""} (${item?.district || ""}) - ${location.href}`;
+          if (navigator.share) {
+            await navigator.share({ title: "Khoj BD", text, url: location.href }).catch(() => {});
+          } else {
+            await navigator.clipboard?.writeText(text).catch(() => {});
+            alert("লিংক কপি করা হয়েছে।");
+          }
+        });
+      });
+    }
+
+    function renderRightSidebar() {
+      const foundItems = reports.filter(r => r.status === "found");
+      els.foundCount.textContent = foundItems.length;
+      els.foundList.innerHTML = foundItems.length
+        ? foundItems.slice(0, 8).map(r => `
+            <div class="found-item">
+              <img src="${escapeHtml(r.photo_url || FALLBACK_IMG)}" alt="${escapeHtml(r.name || "")}" />
+              <div>
+                <div style="font-weight:700;font-size:13px;">${escapeHtml(r.name || "নাম অজানা")}</div>
+                <div style="font-size:12px;color:var(--muted);">${escapeHtml(r.district || "")}</div>
+              </div>
+            </div>`).join("")
+        : `<div style="font-size:13px;color:var(--muted);">এখনও কাউকে খুঁজে পাওয়ার রিপোর্ট মার্ক করা হয়নি।</div>`;
+
+      const photos = reports.map(r => r.photo_url).filter(Boolean);
+      els.photoCount.textContent = photos.length;
+      els.photoGallery.innerHTML = photos.length
+        ? photos.slice(0, 12).map(url => `<img src="${escapeHtml(url)}" alt="গ্যালারি ছবি" data-lightbox="${escapeHtml(url)}" />`).join("")
+        : `<div style="grid-column:1/-1;font-size:12px;color:var(--muted);">কোনো ছবি আপলোড হয়নি।</div>`;
+
+      els.photoGallery.querySelectorAll("[data-lightbox]").forEach(img => {
+        img.addEventListener("click", () => openLightbox(img.dataset.lightbox));
+      });
+    }
+
+    function renderAll() {
+      renderDistricts();
+      renderFeed();
+      renderRightSidebar();
+    }
+
+    async function uploadPhoto(file) {
+      if (!file) return "";
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+      const path = `reports/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await supabase.storage.from(BUCKET_NAME).upload(path, file, { upsert: false });
+      if (error) throw error;
+      const { data } = supabase.storage.from(BUCKET_NAME).getPublicUrl(path);
+      return data?.publicUrl || "";
+    }
+
+    function openModal() { els.reportModal.classList.add("open"); }
+    function closeModal() { els.reportModal.classList.remove("open"); els.reportForm.reset(); }
+    function openLightbox(url) { els.lightboxImg.src = url; els.lightboxModal.classList.add("open"); }
+
+    document.getElementById("openModalBtn").addEventListener("click", openModal);
+    document.getElementById("composerBtn").addEventListener("click", openModal);
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("closeLightboxBtn").addEventListener("click", () => els.lightboxModal.classList.remove("open"));
+    document.getElementById("resetDistrictBtn").addEventListener("click", () => { selectedDistrict = "ALL"; renderAll(); });
+    els.searchInput.addEventListener("input", renderFeed);
+    els.statusFilter.addEventListener("change", renderFeed);
+
+    document.querySelectorAll(".mobile-tabs button").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".mobile-tabs button").forEach(b => b.classList.remove("active"));
+        tab.classList.add("active");
+        document.querySelectorAll(".col").forEach(c => c.classList.remove("active-col"));
+        document.getElementById(tab.dataset.col)?.classList.add("active-col");
+      });
+    });
+
+    els.reportForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById("submitReportBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "আপলোড হচ্ছে...";
+
+      try {
+        const file = document.getElementById("personPhoto").files[0];
+        let photoUrl = "";
+        if (file) {
+          photoUrl = await uploadPhoto(file);
+        }
+
+        const payload = {
+          name: document.getElementById("personName").value.trim(),
+          age: Number(document.getElementById("personAge").value) || null,
+          district: document.getElementById("personDistrict").value,
+          status: document.getElementById("personStatus").value,
+          phone: document.getElementById("personPhone").value.trim(),
+          description: document.getElementById("personDesc").value.trim(),
+          photo_url: photoUrl,
+          created_at: new Date().toISOString()
+        };
+
+        if (isCloudConnected) {
+          const { data, error } = await supabase.from(TABLE_NAME).insert([payload]).select().single();
+          if (error) throw error;
+          reports.unshift(data || payload);
+        } else {
+          reports.unshift({ id: Date.now(), ...payload });
+        }
+
+        saveCache(reports);
+        renderAll();
+        closeModal();
+      } catch (err) {
+        alert("রিপোর্ট জমা দিতে সমস্যা হয়েছে: " + (err.message || err));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "পোস্ট করুন";
+      }
+    });
+
+    initDistrictSelect();
+    fetchReports();
   </script>
 </body>
 </html>
